@@ -4,12 +4,13 @@ import { BriefPage } from './pages/Brief';
 import { ResultsPage } from './pages/Results';
 import { CreatorRegisterPage } from './pages/CreatorRegister';
 import { Tracker } from './pages/Tracker';
-import { Store, Video, Home as HomeIcon, ClipboardList } from 'lucide-react';
+import { Store, Video, Home as HomeIcon, ClipboardList, Languages } from 'lucide-react';
 
 export function App() {
   const [currentPage, setCurrentPage] = useState<'home' | 'brief' | 'results' | 'creator-register' | 'tracker'>('home');
   const [currentBriefId, setCurrentBriefId] = useState<string>('');
   const [trackerPhone, setTrackerPhone] = useState<string>('9826012345');
+  const [isHindi, setIsHindi] = useState<boolean>(false);
 
   const navigateTo = (page: 'home' | 'brief' | 'results' | 'creator-register' | 'tracker') => {
     setCurrentPage(page);
@@ -99,7 +100,7 @@ export function App() {
                 gap: '5px'
               }}
             >
-              <HomeIcon size={16} /> Home
+              <HomeIcon size={16} /> {isHindi ? 'होम' : 'Home'}
             </button>
 
             <button
@@ -118,7 +119,7 @@ export function App() {
                 gap: '5px'
               }}
             >
-              <Store size={16} /> Shop Brief
+              <Store size={16} /> {isHindi ? 'दुकानदार ब्रीफ' : 'Shop Brief'}
             </button>
 
             <button
@@ -137,7 +138,7 @@ export function App() {
                 gap: '5px'
               }}
             >
-              <ClipboardList size={16} /> Tracker
+              <ClipboardList size={16} /> {isHindi ? 'ट्रैकर' : 'Tracker'}
             </button>
 
             <button
@@ -156,7 +157,30 @@ export function App() {
                 gap: '5px'
               }}
             >
-              <Video size={16} /> Creator Join
+              <Video size={16} /> {isHindi ? 'क्रिएटर जुड़ें' : 'Creator Join'}
+            </button>
+
+            {/* Global Language Toggle in Header */}
+            <button
+              onClick={() => setIsHindi(!isHindi)}
+              style={{
+                background: '#f8fafc',
+                border: '1px solid #d1d5db',
+                borderRadius: '6px',
+                padding: '6px 10px',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                color: '#14532d',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                marginLeft: '4px'
+              }}
+              title="Toggle English / Hindi"
+            >
+              <Languages size={14} />
+              {isHindi ? 'English' : '🇮🇳 हिंदी'}
             </button>
           </nav>
         </div>
@@ -164,11 +188,12 @@ export function App() {
 
       {/* Main Container */}
       <main style={{ maxWidth: '1000px', margin: '0 auto', padding: '24px 16px' }}>
-        {currentPage === 'home' && <Home onNavigate={(p) => navigateTo(p as any)} />}
-        {currentPage === 'brief' && <BriefPage onSuccess={handleBriefCreated} />}
+        {currentPage === 'home' && <Home onNavigate={(p) => navigateTo(p as any)} isHindi={isHindi} onToggleHindi={() => setIsHindi(!isHindi)} />}
+        {currentPage === 'brief' && <BriefPage onSuccess={handleBriefCreated} isHindi={isHindi} />}
         {currentPage === 'results' && (
           <ResultsPage
             briefId={currentBriefId}
+            isHindi={isHindi}
             onBack={() => navigateTo('brief')}
             onGoToTracker={handleGoToTracker}
           />
@@ -176,10 +201,11 @@ export function App() {
         {currentPage === 'tracker' && (
           <Tracker
             initialPhone={trackerPhone}
+            isHindi={isHindi}
             onNavigateHome={() => navigateTo('brief')}
           />
         )}
-        {currentPage === 'creator-register' && <CreatorRegisterPage onSuccess={() => navigateTo('brief')} />}
+        {currentPage === 'creator-register' && <CreatorRegisterPage onSuccess={() => navigateTo('brief')} isHindi={isHindi} />}
       </main>
 
       {/* Footer */}

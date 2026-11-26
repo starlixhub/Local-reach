@@ -87,6 +87,8 @@ export interface Deal {
   status: 'contacted' | 'accepted' | 'posted' | 'paid';
   proof_link?: string;
   paid: boolean;
+  advance_paid?: boolean;
+  final_paid?: boolean;
   dm_text?: string;
   deal_pack_pdf_url?: string;
   deal_pack_data?: DealPackData;

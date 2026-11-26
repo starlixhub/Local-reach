@@ -6,11 +6,12 @@ import { ArrowLeft, AlertCircle, Share2, ClipboardList } from 'lucide-react';
 
 interface ResultsPageProps {
   briefId: string;
+  isHindi?: boolean;
   onBack: () => void;
   onGoToTracker: (phone: string) => void;
 }
 
-export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack, onGoToTracker }) => {
+export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, isHindi = false, onBack, onGoToTracker }) => {
   const [loading, setLoading] = useState(true);
   const [matchData, setMatchData] = useState<MatchResponse | null>(null);
   const [briefDetails, setBriefDetails] = useState<Brief | null>(null);
@@ -39,10 +40,10 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack, onGoT
     return (
       <div style={{ textAlign: 'center', padding: '60px 20px' }}>
         <div style={{ fontSize: '1.2rem', fontWeight: 600, color: '#14532d', marginBottom: '10px' }}>
-          Finding 5 local creators within your budget...
+          {isHindi ? 'बजट के अनुसार 5 स्थानीय क्रिएटर्स खोज रहे हैं...' : 'Finding 5 local creators within your budget...'}
         </div>
         <div style={{ color: '#6b7280', fontSize: '0.9rem' }}>
-          Running deterministic match & transparent rate table
+          {isHindi ? 'पारदर्शी रेट टेबल और सटीक मैचिंग प्रगति पर है' : 'Running deterministic match & transparent rate table'}
         </div>
       </div>
     );
@@ -53,14 +54,14 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack, onGoT
       <div style={{ textAlign: 'center', padding: '40px 20px' }}>
         <AlertCircle size={40} color="#b91c1c" style={{ marginBottom: '12px' }} />
         <div style={{ fontSize: '1.1rem', fontWeight: 600, color: '#111827', marginBottom: '8px' }}>
-          Unable to load match results
+          {isHindi ? 'मैच परिणाम लोड करने में असमर्थ' : 'Unable to load match results'}
         </div>
         <div style={{ color: '#6b7280', marginBottom: '20px' }}>{error}</div>
         <button
           onClick={onBack}
           style={{ padding: '8px 16px', backgroundColor: '#14532d', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
         >
-          Back to Brief
+          {isHindi ? 'नया ब्रीफ' : 'Back to Brief'}
         </button>
       </div>
     );
@@ -86,7 +87,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack, onGoT
             padding: 0
           }}
         >
-          <ArrowLeft size={16} /> New Brief
+          <ArrowLeft size={16} /> {isHindi ? 'नया ब्रीफ' : 'New Brief'}
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -107,7 +108,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack, onGoT
               boxShadow: '0 2px 4px rgba(20, 83, 45, 0.2)'
             }}
           >
-            <ClipboardList size={15} /> Track This Campaign →
+            <ClipboardList size={15} /> {isHindi ? 'अभियान ट्रैक करें →' : 'Track This Campaign →'}
           </button>
 
           <span style={{ fontSize: '0.82rem', color: '#6b7280' }}>
@@ -139,14 +140,14 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack, onGoT
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '0.75rem', color: '#166534', fontWeight: 600 }}>Total Cost</div>
+            <div style={{ fontSize: '0.75rem', color: '#166534', fontWeight: 600 }}>{isHindi ? 'कुल लागत' : 'Total Cost'}</div>
             <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#14532d' }}>
               ₹{matchData.total_cost.toLocaleString()}
             </div>
           </div>
           <div style={{ borderLeft: '1px solid #86efac', height: '30px' }} />
           <div>
-            <div style={{ fontSize: '0.75rem', color: '#166534', fontWeight: 600 }}>Your Budget</div>
+            <div style={{ fontSize: '0.75rem', color: '#166534', fontWeight: 600 }}>{isHindi ? 'आपका बजट' : 'Your Budget'}</div>
             <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#047857' }}>
               ₹{matchData.budget.toLocaleString()}
             </div>
@@ -181,17 +182,17 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack, onGoT
               gap: '6px'
             }}
           >
-            <Share2 size={15} /> Copy Invite Link
+            <Share2 size={15} /> {isHindi ? 'क्रिएटर्स को आमंत्रित करें' : 'Copy Invite Link'}
           </button>
         </div>
       ) : (
         <>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '0.95rem', fontWeight: 700, color: '#374151' }}>
-              Matched Creators ({matchData.count})
+              {isHindi ? `मैच किए गए क्रिएटर्स (${matchData.count})` : `Matched Creators (${matchData.count})`}
             </span>
             <span style={{ fontSize: '0.8rem', color: '#059669', fontWeight: 600 }}>
-              ✓ All {matchData.count} fit within ₹{matchData.budget.toLocaleString()} budget
+              {isHindi ? `✓ सभी ${matchData.count} आपके ₹${matchData.budget.toLocaleString()} के बजट में हैं` : `✓ All ${matchData.count} fit within ₹${matchData.budget.toLocaleString()} budget`}
             </span>
           </div>
 
@@ -209,6 +210,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack, onGoT
                 phone={shopPhone}
                 offer={briefDetails?.offer}
                 dateNeeded={briefDetails?.date_needed}
+                isHindi={isHindi}
               />
             ))}
           </div>

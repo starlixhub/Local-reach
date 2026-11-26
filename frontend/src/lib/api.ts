@@ -297,7 +297,6 @@ export async function createDeal(payload: {
     }
   }
 
-  // Fallback in-app deal creation
   const deal_id = `dl_${Math.random().toString(36).substring(2, 10)}`;
   const rate = payload.rate || 1000;
   const deliverable = payload.deliverable_type || 'Reel';
@@ -353,6 +352,8 @@ export async function createDeal(payload: {
     status: 'contacted',
     proof_link: '',
     paid: false,
+    advance_paid: false,
+    final_paid: false,
     dm_text,
     deal_pack_data,
     phone: payload.phone || '9826012345',
@@ -396,9 +397,15 @@ export async function updateDealStatus(dealId: string, updates: Partial<Deal>): 
 
   if (updates.status) deal.status = updates.status;
   if (updates.proof_link !== undefined) deal.proof_link = updates.proof_link;
+  if (updates.advance_paid !== undefined) deal.advance_paid = updates.advance_paid;
+  if (updates.final_paid !== undefined) deal.final_paid = updates.final_paid;
   if (updates.paid !== undefined) {
     deal.paid = updates.paid;
-    if (deal.paid && deal.status !== 'paid') deal.status = 'paid';
+    if (deal.paid) {
+      deal.advance_paid = true;
+      deal.final_paid = true;
+      if (deal.status !== 'paid') deal.status = 'paid';
+    }
   }
   deal.updated_at = new Date().toISOString();
 
@@ -423,12 +430,23 @@ export async function getTrackerData(phone: string): Promise<TrackerResponse> {
   const target = cleanPhone(phone);
 
   const matchedDeals = allDeals.filter(d => {
-    if (!d.phone) return true; // Include deals without explicit phone for seamless demo flow
+    if (!d.phone) return true;
     return cleanPhone(d.phone) === target || target === '' || cleanPhone(d.phone).includes(target);
   });
 
   const totalSpent = matchedDeals.reduce((sum, d) => sum + Number(d.rate || 0), 0);
-  const totalPaid = matchedDeals.filter(d => d.paid || d.status === 'paid').reduce((sum, d) => sum + Number(d.rate || 0), 0);
+  
+  // Calculate paid based on advance (50%) + final (50%)
+  const totalPaid = matchedDeals.reduce((sum, d) => {
+    let dealPaid = 0;
+    if (d.paid || d.status === 'paid' || (d.advance_paid && d.final_paid)) {
+      dealPaid = Number(d.rate || 0);
+    } else if (d.advance_paid || d.final_paid) {
+      dealPaid = Math.round(Number(d.rate || 0) * 0.5);
+    }
+    return sum + dealPaid;
+  }, 0);
+
   const totalPending = totalSpent - totalPaid;
   const postedCount = matchedDeals.filter(d => d.status === 'posted' || d.status === 'paid').length;
 

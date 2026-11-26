@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { CITIES, LANGUAGES, CATEGORIES, DELIVERABLES, type Brief } from '../lib/data';
+import { Sparkles } from 'lucide-react';
 
 interface BriefFormProps {
   onSubmit: (data: Omit<Brief, 'brief_id' | 'created_at' | 'status'>) => void;
   loading: boolean;
+  isHindi?: boolean;
 }
 
-export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
-  const [shopName, setShopName] = useState('Indore Sweets & Namkeen');
+export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading, isHindi = false }) => {
+  const [shopName, setShopName] = useState('');
   const [city, setCity] = useState<(typeof CITIES)[number]>('Indore');
   const [language, setLanguage] = useState<(typeof LANGUAGES)[number]>('Hindi');
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('Food');
@@ -16,9 +18,23 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
   const [isCustom, setIsCustom] = useState(false);
   const [deliverable, setDeliverable] = useState<(typeof DELIVERABLES)[number]>('Reel');
   const [dateNeeded, setDateNeeded] = useState('');
-  const [offer, setOffer] = useState('Free sweets gift box + tasting for video feature');
-  const [phone, setPhone] = useState('9826012345');
+  const [offer, setOffer] = useState('');
+  const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
+
+  // 1-Tap Demo Auto-Fill helper
+  const handleLoadDemoValues = () => {
+    setShopName('Indore Sweets & Namkeen');
+    setCity('Indore');
+    setLanguage('Hindi');
+    setCategory('Food');
+    setBudget(5000);
+    setIsCustom(false);
+    setDeliverable('Reel');
+    setOffer('Free sweets gift box + tasting for video feature');
+    setPhone('9826012345');
+    setError('');
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,15 +42,15 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
 
     const finalBudget = isCustom ? Number(customBudget) : budget;
     if (!shopName.trim()) {
-      setError('Please enter your shop or business name.');
+      setError(isHindi ? 'कृपया अपनी दुकान या व्यवसाय का नाम दर्ज करें।' : 'Please enter your shop or business name.');
       return;
     }
     if (!finalBudget || finalBudget < 2000) {
-      setError('Minimum campaign budget is ₹2,000.');
+      setError(isHindi ? 'न्यूनतम अभियान बजट ₹2,000 है।' : 'Minimum campaign budget is ₹2,000.');
       return;
     }
     if (!phone.trim()) {
-      setError('Phone number is required to track your campaign.');
+      setError(isHindi ? 'अभियान ट्रैक करने के लिए फोन नंबर आवश्यक है।' : 'Phone number is required to track your campaign.');
       return;
     }
 
@@ -62,6 +78,29 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
       flexDirection: 'column',
       gap: '18px'
     }}>
+      {/* 1-Tap Demo Quick Fill Pill */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <button
+          type="button"
+          onClick={handleLoadDemoValues}
+          style={{
+            backgroundColor: '#fef3c7',
+            color: '#92400e',
+            border: '1px solid #fde68a',
+            borderRadius: '9999px',
+            padding: '4px 12px',
+            fontSize: '0.8rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '5px'
+          }}
+        >
+          <Sparkles size={12} /> {isHindi ? 'डेमो डेटा भरें (1-टैप)' : 'Fill Demo Values (1-Tap)'}
+        </button>
+      </div>
+
       {error && (
         <div style={{ padding: '10px 14px', backgroundColor: '#fee2e2', color: '#b91c1c', borderRadius: '8px', fontSize: '0.9rem' }}>
           {error}
@@ -70,13 +109,13 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
 
       <div>
         <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-          Shop / Business Name *
+          {isHindi ? 'दुकान / ब्रांड का नाम *' : 'Shop / Business Name *'}
         </label>
         <input
           type="text"
           value={shopName}
           onChange={(e) => setShopName(e.target.value)}
-          placeholder="e.g. Rameshwar Sarees"
+          placeholder={isHindi ? 'उदा. रामेश्वर साड़ीज या इंदौर स्वीट्स' : 'e.g. Rameshwar Sarees or Indore Sweets'}
           required
           style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '1rem', boxSizing: 'border-box' }}
         />
@@ -85,7 +124,7 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
         <div>
           <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            City *
+            {isHindi ? 'शहर *' : 'City *'}
           </label>
           <select
             value={city}
@@ -98,7 +137,7 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
 
         <div>
           <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            Language *
+            {isHindi ? 'भाषा *' : 'Language *'}
           </label>
           <select
             value={language}
@@ -113,7 +152,7 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
         <div>
           <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            Product / Category *
+            {isHindi ? 'उत्पाद / श्रेणी *' : 'Product / Category *'}
           </label>
           <select
             value={category}
@@ -126,7 +165,7 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
 
         <div>
           <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            Deliverable Wanted
+            {isHindi ? 'प्रकार (Deliverable)' : 'Deliverable Wanted'}
           </label>
           <select
             value={deliverable}
@@ -140,7 +179,7 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
 
       <div>
         <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '8px' }}>
-          Total Campaign Budget * (Zero hidden cuts)
+          {isHindi ? 'कुल अभियान बजट * (शून्य छुपा शुल्क)' : 'Total Campaign Budget * (Zero hidden cuts)'}
         </label>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
           {[2000, 5000, 10000].map(amt => (
@@ -176,7 +215,7 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
               cursor: 'pointer'
             }}
           >
-            Custom
+            {isHindi ? 'अन्य (Custom)' : 'Custom'}
           </button>
         </div>
 
@@ -185,7 +224,7 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
             type="number"
             min={2000}
             step={500}
-            placeholder="Enter custom budget (min ₹2,000)"
+            placeholder={isHindi ? 'कस्टम बजट दर्ज करें (कम से कम ₹2,000)' : 'Enter custom budget (min ₹2,000)'}
             value={customBudget}
             onChange={(e) => setCustomBudget(e.target.value)}
             style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '1rem', boxSizing: 'border-box' }}
@@ -196,7 +235,7 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
         <div>
           <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            Date Needed By (Optional)
+            {isHindi ? 'अपेक्षित तारीख (वैकल्पिक)' : 'Date Needed By (Optional)'}
           </label>
           <input
             type="date"
@@ -208,7 +247,7 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
 
         <div>
           <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            Contact Phone / WhatsApp *
+            {isHindi ? 'दुकानदार फोन / व्हाट्सएप *' : 'Contact Phone / WhatsApp *'}
           </label>
           <input
             type="tel"
@@ -223,13 +262,13 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
 
       <div>
         <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-          One-line Offer / Hook (Optional)
+          {isHindi ? 'दुकान की विशेष ऑफर / गिफ्ट (वैकल्पिक)' : 'One-line Offer / Hook (Optional)'}
         </label>
         <input
           type="text"
           value={offer}
           onChange={(e) => setOffer(e.target.value)}
-          placeholder="e.g. Free couple dinner + 10% coupon for your followers"
+          placeholder={isHindi ? 'उदा. वीडियो के लिए मुफ्त डिनर + फॉलोअर्स के लिए 10% कूपन' : 'e.g. Free couple dinner + 10% coupon for your followers'}
           style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.9rem', boxSizing: 'border-box' }}
         />
       </div>
@@ -251,7 +290,9 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading }) => {
           transition: 'background-color 0.2s'
         }}
       >
-        {loading ? 'Finding 5 Local Creators...' : 'Find 5 Creators in Seconds →'}
+        {loading
+          ? (isHindi ? '5 स्थानीय क्रिएटर्स खोज रहे हैं...' : 'Finding 5 Local Creators...')
+          : (isHindi ? '5 क्रिएटर्स तुरंत खोजें →' : 'Find 5 Creators in Seconds →')}
       </button>
     </form>
   );

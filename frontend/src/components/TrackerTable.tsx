@@ -6,10 +6,11 @@ import { ExternalLink } from 'lucide-react';
 interface TrackerTableProps {
   deals: Deal[];
   summary: TrackerSummary;
+  isHindi?: boolean;
   onRefresh: () => void;
 }
 
-export const TrackerTable: React.FC<TrackerTableProps> = ({ deals, summary, onRefresh }) => {
+export const TrackerTable: React.FC<TrackerTableProps> = ({ deals, summary, isHindi = false, onRefresh }) => {
   const [editingProofId, setEditingProofId] = useState<string | null>(null);
   const [proofInput, setProofInput] = useState<string>('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -45,17 +46,26 @@ export const TrackerTable: React.FC<TrackerTableProps> = ({ deals, summary, onRe
     }
   };
 
-  const handleTogglePaid = async (deal: Deal) => {
+  const handleTogglePaymentStep = async (deal: Deal, step: 'advance' | 'final') => {
     setUpdatingId(deal.deal_id);
     try {
-      const nextPaid = !deal.paid;
+      const isAdvance = step === 'advance';
+      const currentAdv = !!deal.advance_paid;
+      const currentFin = !!deal.final_paid;
+
+      const newAdv = isAdvance ? !currentAdv : currentAdv;
+      const newFin = !isAdvance ? !currentFin : currentFin;
+      const allPaid = newAdv && newFin;
+
       await updateDealStatus(deal.deal_id, {
-        paid: nextPaid,
-        status: nextPaid ? 'paid' : deal.status === 'paid' ? 'posted' : deal.status
+        advance_paid: newAdv,
+        final_paid: newFin,
+        paid: allPaid,
+        status: allPaid ? 'paid' : deal.status === 'paid' ? 'posted' : deal.status
       });
       onRefresh();
     } catch (e) {
-      alert('Failed to toggle paid status');
+      alert('Failed to update payment status');
     } finally {
       setUpdatingId(null);
     }
@@ -70,35 +80,35 @@ export const TrackerTable: React.FC<TrackerTableProps> = ({ deals, summary, onRe
         gap: '12px'
       }}>
         <div style={{ backgroundColor: '#ffffff', padding: '14px', borderRadius: '10px', border: '1px solid #e5e7eb' }}>
-          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: 600 }}>Total Budget</div>
+          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: 600 }}>{isHindi ? 'कुल बजट' : 'Total Budget'}</div>
           <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#111827' }}>
             ₹{summary.total_budget.toLocaleString()}
           </div>
         </div>
 
         <div style={{ backgroundColor: '#ffffff', padding: '14px', borderRadius: '10px', border: '1px solid #e5e7eb' }}>
-          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: 600 }}>Committed Spent</div>
+          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: 600 }}>{isHindi ? 'प्रतिबद्ध खर्च' : 'Committed Spent'}</div>
           <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#14532d' }}>
             ₹{summary.spent.toLocaleString()}
           </div>
         </div>
 
         <div style={{ backgroundColor: '#ffffff', padding: '14px', borderRadius: '10px', border: '1px solid #e5e7eb' }}>
-          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: 600 }}>Paid Amount</div>
+          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: 600 }}>{isHindi ? 'भुगतान किया (Paid)' : 'Paid Amount'}</div>
           <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#047857' }}>
             ₹{summary.paid.toLocaleString()}
           </div>
         </div>
 
         <div style={{ backgroundColor: '#ffffff', padding: '14px', borderRadius: '10px', border: '1px solid #e5e7eb' }}>
-          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: 600 }}>Pending Payment</div>
+          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: 600 }}>{isHindi ? 'बकाया (Pending)' : 'Pending Payment'}</div>
           <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#b45309' }}>
             ₹{summary.pending.toLocaleString()}
           </div>
         </div>
 
         <div style={{ backgroundColor: '#ffffff', padding: '14px', borderRadius: '10px', border: '1px solid #e5e7eb' }}>
-          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: 600 }}>Posted / Live</div>
+          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: 600 }}>{isHindi ? 'लाइव पोस्ट्स' : 'Posted / Live'}</div>
           <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#2563eb' }}>
             {summary.posted_count} / {deals.length}
           </div>
@@ -116,19 +126,26 @@ export const TrackerTable: React.FC<TrackerTableProps> = ({ deals, summary, onRe
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
           <thead>
             <tr style={{ backgroundColor: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
-              <th style={{ padding: '12px 14px', fontWeight: 600, color: '#374151' }}>Creator</th>
-              <th style={{ padding: '12px 14px', fontWeight: 600, color: '#374151' }}>Deliverable</th>
-              <th style={{ padding: '12px 14px', fontWeight: 600, color: '#374151' }}>Agreed Rate</th>
-              <th style={{ padding: '12px 14px', fontWeight: 600, color: '#374151' }}>Status Flow</th>
-              <th style={{ padding: '12px 14px', fontWeight: 600, color: '#374151' }}>Proof Link</th>
-              <th style={{ padding: '12px 14px', fontWeight: 600, color: '#374151', textAlign: 'center' }}>Paid?</th>
+              <th style={{ padding: '12px 14px', fontWeight: 600, color: '#374151' }}>{isHindi ? 'क्रिएटर' : 'Creator'}</th>
+              <th style={{ padding: '12px 14px', fontWeight: 600, color: '#374151' }}>{isHindi ? 'प्रकार' : 'Deliverable'}</th>
+              <th style={{ padding: '12px 14px', fontWeight: 600, color: '#374151' }}>{isHindi ? 'तय दर' : 'Agreed Rate'}</th>
+              <th style={{ padding: '12px 14px', fontWeight: 600, color: '#374151' }}>{isHindi ? 'स्टेटस फ्लो' : 'Status Flow'}</th>
+              <th style={{ padding: '12px 14px', fontWeight: 600, color: '#374151' }}>{isHindi ? 'प्रूफ लिंक' : 'Proof Link'}</th>
+              <th style={{ padding: '12px 14px', fontWeight: 600, color: '#374151', textAlign: 'center' }}>
+                {isHindi ? '50% अग्रिम' : '50% Advance'}
+              </th>
+              <th style={{ padding: '12px 14px', fontWeight: 600, color: '#374151', textAlign: 'center' }}>
+                {isHindi ? '50% अंतिम' : '50% Balance'}
+              </th>
             </tr>
           </thead>
           <tbody>
             {deals.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: '#6b7280' }}>
-                  No deals tracked for this phone number yet. Run a brief and mark creators as contacted to start tracking!
+                <td colSpan={7} style={{ padding: '32px', textAlign: 'center', color: '#6b7280' }}>
+                  {isHindi
+                    ? 'इस फोन नंबर के लिए अभी कोई डील दर्ज नहीं है। एक अभियान बनाएं और क्रिएटर्स से संपर्क करें!'
+                    : 'No deals tracked for this phone number yet. Run a brief and mark creators as contacted to start tracking!'}
                 </td>
               </tr>
             ) : (
@@ -169,10 +186,10 @@ export const TrackerTable: React.FC<TrackerTableProps> = ({ deals, summary, onRe
                         cursor: 'pointer'
                       }}
                     >
-                      <option value="contacted">Contacted</option>
-                      <option value="accepted">Accepted</option>
-                      <option value="posted">Posted</option>
-                      <option value="paid">Paid</option>
+                      <option value="contacted">{isHindi ? 'संपर्क किया (Contacted)' : 'Contacted'}</option>
+                      <option value="accepted">{isHindi ? 'स्वीकार किया (Accepted)' : 'Accepted'}</option>
+                      <option value="posted">{isHindi ? 'पोस्ट हुआ (Posted)' : 'Posted'}</option>
+                      <option value="paid">{isHindi ? 'भुगतान पूर्ण (Paid)' : 'Paid'}</option>
                     </select>
                   </td>
 
@@ -190,7 +207,7 @@ export const TrackerTable: React.FC<TrackerTableProps> = ({ deals, summary, onRe
                           onClick={() => handleSaveProof(deal.deal_id)}
                           style={{ padding: '4px 8px', backgroundColor: '#14532d', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '0.8rem', cursor: 'pointer' }}
                         >
-                          Save
+                          {isHindi ? 'सेव' : 'Save'}
                         </button>
                       </div>
                     ) : (
@@ -217,19 +234,33 @@ export const TrackerTable: React.FC<TrackerTableProps> = ({ deals, summary, onRe
                             onClick={() => { setEditingProofId(deal.deal_id); setProofInput(''); }}
                             style={{ background: 'none', border: '1px dashed #d1d5db', padding: '3px 8px', borderRadius: '4px', color: '#6b7280', fontSize: '0.78rem', cursor: 'pointer' }}
                           >
-                            + Add Proof Link
+                            + {isHindi ? 'प्रूफ लिंक जोड़ें' : 'Add Proof Link'}
                           </button>
                         )}
                       </div>
                     )}
                   </td>
 
+                  {/* 50% Advance Checkbox */}
                   <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                     <input
                       type="checkbox"
-                      checked={deal.paid || deal.status === 'paid'}
+                      checked={!!deal.advance_paid || deal.paid || deal.status === 'paid'}
                       disabled={updatingId === deal.deal_id}
-                      onChange={() => handleTogglePaid(deal)}
+                      onChange={() => handleTogglePaymentStep(deal, 'advance')}
+                      title="50% Advance Paid"
+                      style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#14532d' }}
+                    />
+                  </td>
+
+                  {/* 50% Final Checkbox */}
+                  <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                    <input
+                      type="checkbox"
+                      checked={!!deal.final_paid || deal.paid || deal.status === 'paid'}
+                      disabled={updatingId === deal.deal_id}
+                      onChange={() => handleTogglePaymentStep(deal, 'final')}
+                      title="50% Final Balance Paid"
                       style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#14532d' }}
                     />
                   </td>
@@ -241,7 +272,7 @@ export const TrackerTable: React.FC<TrackerTableProps> = ({ deals, summary, onRe
       </div>
 
       <div style={{ fontSize: '0.82rem', color: '#6b7280', textAlign: 'center' }}>
-        ✓ Changes persist automatically in database. No passwords or app installation required.
+        ✓ {isHindi ? 'डेटाबेस में स्वतः सुरक्षित होता है। पासवर्ड या लॉगिन की आवश्यकता नहीं।' : 'Changes persist automatically in database. No passwords or app installation required.'}
       </div>
     </div>
   );

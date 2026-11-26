@@ -6,10 +6,11 @@ import { Phone, Search, RefreshCw, ArrowLeft } from 'lucide-react';
 
 interface TrackerProps {
   initialPhone?: string;
+  isHindi?: boolean;
   onNavigateHome?: () => void;
 }
 
-export const Tracker: React.FC<TrackerProps> = ({ initialPhone = '9826012345', onNavigateHome }) => {
+export const Tracker: React.FC<TrackerProps> = ({ initialPhone = '9826012345', isHindi = false, onNavigateHome }) => {
   const [phone, setPhone] = useState(initialPhone);
   const [loading, setLoading] = useState(false);
   const [trackerData, setTrackerData] = useState<TrackerResponse | null>(null);
@@ -43,10 +44,12 @@ export const Tracker: React.FC<TrackerProps> = ({ initialPhone = '9826012345', o
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
         <div>
           <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#14532d', margin: '0 0 4px 0' }}>
-            Campaign Tracker (No Login)
+            {isHindi ? 'अभियान ट्रैकर (बिना किसी लॉगिन के)' : 'Campaign Tracker (No Login)'}
           </h2>
           <p style={{ margin: 0, color: '#6b7280', fontSize: '0.9rem' }}>
-            Enter your 10-digit shop phone number to see deliverables, post status, and payment progress.
+            {isHindi
+              ? 'अपना 10-अंकीय दुकानदार फोन नंबर दर्ज करें और रील की स्थिति व भुगतान प्रगति देखें।'
+              : 'Enter your 10-digit shop phone number to see deliverables, post status, and payment progress.'}
           </p>
         </div>
 
@@ -65,7 +68,7 @@ export const Tracker: React.FC<TrackerProps> = ({ initialPhone = '9826012345', o
               fontSize: '0.9rem'
             }}
           >
-            <ArrowLeft size={16} /> New Campaign
+            <ArrowLeft size={16} /> {isHindi ? 'नया अभियान' : 'New Campaign'}
           </button>
         )}
       </div>
@@ -88,7 +91,7 @@ export const Tracker: React.FC<TrackerProps> = ({ initialPhone = '9826012345', o
           type="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="Enter 10-digit shop phone"
+          placeholder={isHindi ? '10-अंकीय फोन नंबर दर्ज करें' : 'Enter 10-digit shop phone'}
           required
           style={{ flex: 1, border: 'none', outline: 'none', fontSize: '0.95rem' }}
         />
@@ -108,7 +111,7 @@ export const Tracker: React.FC<TrackerProps> = ({ initialPhone = '9826012345', o
             gap: '6px'
           }}
         >
-          {loading ? <RefreshCw size={15} className="spin" /> : <Search size={15} />} Look up
+          {loading ? <RefreshCw size={15} className="spin" /> : <Search size={15} />} {isHindi ? 'खोजें' : 'Look up'}
         </button>
       </form>
 
@@ -122,6 +125,7 @@ export const Tracker: React.FC<TrackerProps> = ({ initialPhone = '9826012345', o
         <TrackerTable
           deals={trackerData.deals}
           summary={trackerData.summary}
+          isHindi={isHindi}
           onRefresh={() => fetchTracker(phone)}
         />
       )}

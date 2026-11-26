@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ArrowRight, Store, Video, Sparkles, ShieldCheck } from 'lucide-react';
 
 interface HomeProps {
   onNavigate: (page: string) => void;
+  isHindi?: boolean;
+  onToggleHindi?: () => void;
 }
 
-export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
-  const [lang, setLang] = useState<'en' | 'hi'>('en');
-
+export const Home: React.FC<HomeProps> = ({ onNavigate, isHindi = false, onToggleHindi }) => {
   const content = {
     en: {
       badge: 'Campus to Cloud Hackathon · AWS Free Tier Build',
@@ -39,7 +39,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     }
   };
 
-  const t = content[lang];
+  const t = isHindi ? content.hi : content.en;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
@@ -59,21 +59,23 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           <Sparkles size={13} /> {t.badge}
         </span>
 
-        <button
-          onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}
-          style={{
-            background: 'none',
-            border: '1px solid #d1d5db',
-            borderRadius: '6px',
-            padding: '4px 10px',
-            fontSize: '0.8rem',
-            cursor: 'pointer',
-            fontWeight: 600,
-            color: '#374151'
-          }}
-        >
-          {lang === 'en' ? '🇮🇳 हिंदी में देखें' : '🌐 Switch to English'}
-        </button>
+        {onToggleHindi && (
+          <button
+            onClick={onToggleHindi}
+            style={{
+              background: 'none',
+              border: '1px solid #d1d5db',
+              borderRadius: '6px',
+              padding: '4px 10px',
+              fontSize: '0.8rem',
+              cursor: 'pointer',
+              fontWeight: 600,
+              color: '#374151'
+            }}
+          >
+            {isHindi ? '🌐 Switch to English' : '🇮🇳 हिंदी में देखें'}
+          </button>
+        )}
       </div>
 
       {/* Hero section */}
