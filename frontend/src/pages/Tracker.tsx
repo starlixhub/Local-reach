@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { getTrackerData } from '../lib/api';
 import type { TrackerResponse } from '../lib/data';
 import { TrackerTable } from '../components/TrackerTable';
@@ -16,23 +16,24 @@ export const Tracker: React.FC<TrackerProps> = ({ initialPhone = '9826012345', i
   const [trackerData, setTrackerData] = useState<TrackerResponse | null>(null);
   const [error, setError] = useState('');
 
-  const fetchTracker = async (targetPhone: string) => {
+  const fetchTracker = useCallback(async (targetPhone: string) => {
     if (!targetPhone.trim()) return;
     setLoading(true);
     setError('');
     try {
       const data = await getTrackerData(targetPhone.trim());
       setTrackerData(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch campaign tracking data');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to fetch campaign tracking data';
+      setError(msg);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchTracker(phone);
-  }, []);
+    fetchTracker(initialPhone);
+  }, [fetchTracker, initialPhone]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

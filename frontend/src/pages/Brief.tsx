@@ -17,6 +17,7 @@ export const BriefPage: React.FC<BriefPageProps> = ({ onSuccess, isHindi = false
       const res = await createBrief(data);
       onSuccess(res.brief_id);
     } catch (err) {
+      console.error('Failed to create brief:', err);
       alert(isHindi ? 'ब्रीफ सहेजने में विफल। कृपया पुनः प्रयास करें।' : 'Failed to save brief. Please try again.');
     } finally {
       setLoading(false);

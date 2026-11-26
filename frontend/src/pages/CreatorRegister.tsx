@@ -19,6 +19,7 @@ export const CreatorRegisterPage: React.FC<CreatorRegisterPageProps> = ({ onSucc
       const res = await registerCreator(data);
       setRegistered(res.creator);
     } catch (err) {
+      console.error('Failed to register creator:', err);
       alert(isHindi ? 'पंजीकरण करने में विफल। कृपया अपने इनपुट की जाँच करें।' : 'Failed to register. Please check your inputs.');
     } finally {
       setLoading(false);

@@ -24,6 +24,7 @@ export const TrackerTable: React.FC<TrackerTableProps> = ({ deals, summary, isHi
       });
       onRefresh();
     } catch (e) {
+      console.error('Error updating status:', e);
       alert('Failed to update deal status');
     } finally {
       setUpdatingId(null);
@@ -40,6 +41,7 @@ export const TrackerTable: React.FC<TrackerTableProps> = ({ deals, summary, isHi
       setProofInput('');
       onRefresh();
     } catch (e) {
+      console.error('Error saving proof link:', e);
       alert('Failed to update proof link');
     } finally {
       setUpdatingId(null);
@@ -65,6 +67,7 @@ export const TrackerTable: React.FC<TrackerTableProps> = ({ deals, summary, isHi
       });
       onRefresh();
     } catch (e) {
+      console.error('Error updating payment step:', e);
       alert('Failed to update payment status');
     } finally {
       setUpdatingId(null);
