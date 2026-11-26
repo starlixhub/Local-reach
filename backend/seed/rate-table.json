@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "nano": {
+      "min_followers": 1000,
+      "max_followers": 10000,
+      "reel_base": 1000,
+      "story_base": 400
+    },
+    "micro": {
+      "min_followers": 10001,
+      "max_followers": 50000,
+      "reel_base": 2000,
+      "story_base": 800
+    }
+  },
+  "category_multipliers": {
+    "Food": 1.0,
+    "Fashion": 1.1,
+    "Education": 1.2,
+    "Local Services": 1.0,
+    "Grocery / Daily Needs": 0.9,
+    "Salon / Beauty": 1.1
+  },
+  "engagement_multipliers": [
+    { "max": 2.0, "multiplier": 0.9 },
+    { "min": 2.0, "max": 4.0, "multiplier": 1.0 },
+    { "min": 4.0, "multiplier": 1.2 }
+  ]
+}

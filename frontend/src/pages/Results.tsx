@@ -1,0 +1,194 @@
+import React, { useEffect, useState } from 'react';
+import { getMatch } from '../lib/api';
+import type { MatchResponse } from '../lib/data';
+import { CreatorCard } from '../components/CreatorCard';
+import { ArrowLeft, AlertCircle, Share2 } from 'lucide-react';
+
+interface ResultsPageProps {
+  briefId: string;
+  onBack: () => void;
+}
+
+export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack }) => {
+  const [loading, setLoading] = useState(true);
+  const [matchData, setMatchData] = useState<MatchResponse | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    async function loadResults() {
+      try {
+        setLoading(true);
+        const data = await getMatch(briefId);
+        setMatchData(data);
+      } catch (err: any) {
+        setError(err.message || 'Failed to fetch matches');
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadResults();
+  }, [briefId]);
+
+  if (loading) {
+    return (
+      <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+        <div style={{ fontSize: '1.2rem', fontWeight: 600, color: '#14532d', marginBottom: '10px' }}>
+          Finding 5 local creators within your budget...
+        </div>
+        <div style={{ color: '#6b7280', fontSize: '0.9rem' }}>
+          Running deterministic match & transparent rate table
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !matchData) {
+    return (
+      <div style={{ textAlign: 'center', padding: '40px 20px' }}>
+        <AlertCircle size={40} color="#b91c1c" style={{ marginBottom: '12px' }} />
+        <div style={{ fontSize: '1.1rem', fontWeight: 600, color: '#111827', marginBottom: '8px' }}>
+          Unable to load match results
+        </div>
+        <div style={{ color: '#6b7280', marginBottom: '20px' }}>{error}</div>
+        <button
+          onClick={onBack}
+          style={{ padding: '8px 16px', backgroundColor: '#14532d', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+        >
+          Back to Brief
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <button
+          onClick={onBack}
+          style={{
+            background: 'none',
+            border: 'none',
+            color: '#14532d',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            cursor: 'pointer',
+            fontWeight: 600,
+            fontSize: '0.9rem',
+            padding: 0
+          }}
+        >
+          <ArrowLeft size={16} /> New Brief
+        </button>
+
+        <span style={{ fontSize: '0.85rem', color: '#6b7280' }}>
+          Brief ID: <code style={{ backgroundColor: '#f3f4f6', padding: '2px 6px', borderRadius: '4px' }}>{matchData.brief_id}</code>
+        </span>
+      </div>
+
+      {/* Campaign Budget Summary Banner */}
+      <div style={{
+        backgroundColor: '#f0fdf4',
+        border: '1px solid #bbf7d0',
+        borderRadius: '12px',
+        padding: '16px 20px',
+        display: 'flex',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: '12px'
+      }}>
+        <div>
+          <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: '#14532d' }}>
+            {matchData.shop_name}
+          </h2>
+          <div style={{ fontSize: '0.85rem', color: '#166534', marginTop: '2px' }}>
+            {matchData.city} · {matchData.language} · {matchData.category} ({matchData.deliverable})
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ textAlign: 'right' }}>
+            <div style={{ fontSize: '0.75rem', color: '#166534', fontWeight: 600 }}>Total Cost</div>
+            <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#14532d' }}>
+              ₹{matchData.total_cost.toLocaleString()}
+            </div>
+          </div>
+          <div style={{ borderLeft: '1px solid #86efac', height: '30px' }} />
+          <div>
+            <div style={{ fontSize: '0.75rem', color: '#166534', fontWeight: 600 }}>Your Budget</div>
+            <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#047857' }}>
+              ₹{matchData.budget.toLocaleString()}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Match results list or empty state */}
+      {matchData.creators.length === 0 ? (
+        <div style={{
+          backgroundColor: '#fffbeb',
+          border: '1px solid #fde68a',
+          borderRadius: '12px',
+          padding: '24px',
+          textAlign: 'center'
+        }}>
+          <p style={{ color: '#92400e', fontWeight: 600, fontSize: '1rem', marginBottom: '12px' }}>
+            {matchData.empty_state_message}
+          </p>
+          <button
+            onClick={() => navigator.clipboard.writeText(window.location.origin)}
+            style={{
+              padding: '8px 16px',
+              backgroundColor: '#b45309',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '8px',
+              cursor: 'pointer',
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px'
+            }}
+          >
+            <Share2 size={15} /> Copy Invite Link
+          </button>
+        </div>
+      ) : (
+        <>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '0.95rem', fontWeight: 700, color: '#374151' }}>
+              Matched Creators ({matchData.count})
+            </span>
+            <span style={{ fontSize: '0.8rem', color: '#059669', fontWeight: 600 }}>
+              ✓ All {matchData.count} fit within budget
+            </span>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+            {matchData.creators.map(creator => (
+              <CreatorCard
+                key={creator.creator_id}
+                creator={creator}
+                deliverable={matchData.deliverable}
+              />
+            ))}
+          </div>
+
+          <div style={{
+            marginTop: '12px',
+            backgroundColor: '#ffffff',
+            padding: '16px',
+            borderRadius: '10px',
+            border: '1px solid #e5e7eb',
+            fontSize: '0.85rem',
+            color: '#6b7280',
+            textAlign: 'center'
+          }}>
+            ℹ️ <strong>Day 1 Preview:</strong> In Day 2, you can generate 1-tap WhatsApp/Instagram DMs and download formal PDF Deal Packs with ASCI disclosure.
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
