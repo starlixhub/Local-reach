@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './App.css';
 import { Home } from './pages/Home';
 import { BriefPage } from './pages/Brief';
 import { ResultsPage } from './pages/Results';
@@ -36,7 +37,7 @@ export function App() {
       fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       color: '#1f2937'
     }}>
-      {/* Top Navigation Bar */}
+      {/* Top Sticky Header */}
       <header style={{
         backgroundColor: '#ffffff',
         borderBottom: '1px solid #e5e7eb',
@@ -47,60 +48,80 @@ export function App() {
         <div style={{
           maxWidth: '1000px',
           margin: '0 auto',
-          padding: '12px 16px',
+          padding: '10px 14px',
           display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '10px'
+          flexDirection: 'column',
+          gap: '8px'
         }}>
-          <div
-            onClick={() => navigateTo('home')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              cursor: 'pointer'
-            }}
-          >
-            <div style={{
-              backgroundColor: '#14532d',
-              color: '#f59e0b',
-              fontWeight: 900,
-              fontSize: '1.25rem',
-              width: '34px',
-              height: '34px',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              LR
+          {/* Top Line: Brand + Language Toggle */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div
+              onClick={() => navigateTo('home')}
+              style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+            >
+              <div style={{
+                backgroundColor: '#14532d',
+                color: '#f59e0b',
+                fontWeight: 900,
+                fontSize: '1.15rem',
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                LR
+              </div>
+              <div>
+                <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#14532d' }}>Local</span>
+                <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f59e0b' }}>Reach</span>
+              </div>
             </div>
-            <div>
-              <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#14532d' }}>Local</span>
-              <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#f59e0b' }}>Reach</span>
-            </div>
+
+            {/* Language Toggle */}
+            <button
+              onClick={() => setIsHindi(!isHindi)}
+              style={{
+                background: '#f0fdf4',
+                border: '1px solid #bbf7d0',
+                borderRadius: '9999px',
+                padding: '5px 12px',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                color: '#14532d',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px'
+              }}
+              title="Toggle English / Hindi"
+            >
+              <Languages size={13} />
+              {isHindi ? 'English' : '🇮🇳 हिंदी'}
+            </button>
           </div>
 
-          <nav style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+          {/* Nav Tabs Bar (Scrollable on small devices) */}
+          <nav className="nav-scroll">
             <button
               onClick={() => navigateTo('home')}
               style={{
                 background: currentPage === 'home' ? '#f0fdf4' : 'none',
                 color: currentPage === 'home' ? '#14532d' : '#4b5563',
-                border: 'none',
+                border: currentPage === 'home' ? '1px solid #bbf7d0' : 'none',
                 borderRadius: '6px',
-                padding: '8px 10px',
-                fontSize: '0.88rem',
+                padding: '6px 10px',
+                fontSize: '0.84rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '5px'
+                gap: '4px',
+                flexShrink: 0
               }}
             >
-              <HomeIcon size={16} /> {isHindi ? 'होम' : 'Home'}
+              <HomeIcon size={14} /> {isHindi ? 'होम' : 'Home'}
             </button>
 
             <button
@@ -108,18 +129,19 @@ export function App() {
               style={{
                 background: currentPage === 'brief' || currentPage === 'results' ? '#f0fdf4' : 'none',
                 color: currentPage === 'brief' || currentPage === 'results' ? '#14532d' : '#4b5563',
-                border: 'none',
+                border: currentPage === 'brief' || currentPage === 'results' ? '1px solid #bbf7d0' : 'none',
                 borderRadius: '6px',
-                padding: '8px 10px',
-                fontSize: '0.88rem',
+                padding: '6px 10px',
+                fontSize: '0.84rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '5px'
+                gap: '4px',
+                flexShrink: 0
               }}
             >
-              <Store size={16} /> {isHindi ? 'दुकानदार ब्रीफ' : 'Shop Brief'}
+              <Store size={14} /> {isHindi ? 'दुकानदार ब्रीफ' : 'Shop Brief'}
             </button>
 
             <button
@@ -127,18 +149,19 @@ export function App() {
               style={{
                 background: currentPage === 'tracker' ? '#f0fdf4' : 'none',
                 color: currentPage === 'tracker' ? '#14532d' : '#4b5563',
-                border: 'none',
+                border: currentPage === 'tracker' ? '1px solid #bbf7d0' : 'none',
                 borderRadius: '6px',
-                padding: '8px 10px',
-                fontSize: '0.88rem',
+                padding: '6px 10px',
+                fontSize: '0.84rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '5px'
+                gap: '4px',
+                flexShrink: 0
               }}
             >
-              <ClipboardList size={16} /> {isHindi ? 'ट्रैकर' : 'Tracker'}
+              <ClipboardList size={14} /> {isHindi ? 'ट्रैकर' : 'Tracker'}
             </button>
 
             <button
@@ -146,49 +169,27 @@ export function App() {
               style={{
                 background: currentPage === 'creator-register' ? '#f0fdf4' : 'none',
                 color: currentPage === 'creator-register' ? '#14532d' : '#4b5563',
-                border: 'none',
+                border: currentPage === 'creator-register' ? '1px solid #bbf7d0' : 'none',
                 borderRadius: '6px',
-                padding: '8px 10px',
-                fontSize: '0.88rem',
+                padding: '6px 10px',
+                fontSize: '0.84rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '5px'
+                gap: '4px',
+                flexShrink: 0
               }}
             >
-              <Video size={16} /> {isHindi ? 'क्रिएटर जुड़ें' : 'Creator Join'}
-            </button>
-
-            {/* Global Language Toggle in Header */}
-            <button
-              onClick={() => setIsHindi(!isHindi)}
-              style={{
-                background: '#f8fafc',
-                border: '1px solid #d1d5db',
-                borderRadius: '6px',
-                padding: '6px 10px',
-                fontSize: '0.82rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                color: '#14532d',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                marginLeft: '4px'
-              }}
-              title="Toggle English / Hindi"
-            >
-              <Languages size={14} />
-              {isHindi ? 'English' : '🇮🇳 हिंदी'}
+              <Video size={14} /> {isHindi ? 'क्रिएटर जुड़ें' : 'Creator Join'}
             </button>
           </nav>
         </div>
       </header>
 
       {/* Main Container */}
-      <main style={{ maxWidth: '1000px', margin: '0 auto', padding: '24px 16px' }}>
-        {currentPage === 'home' && <Home onNavigate={(p) => navigateTo(p as any)} isHindi={isHindi} onToggleHindi={() => setIsHindi(!isHindi)} />}
+      <main style={{ maxWidth: '1000px', margin: '0 auto', padding: '16px 14px' }}>
+        {currentPage === 'home' && <Home onNavigate={(p) => navigateTo(p as any)} isHindi={isHindi} />}
         {currentPage === 'brief' && <BriefPage onSuccess={handleBriefCreated} isHindi={isHindi} />}
         {currentPage === 'results' && (
           <ResultsPage
@@ -210,19 +211,19 @@ export function App() {
 
       {/* Footer */}
       <footer style={{
-        marginTop: '60px',
+        marginTop: '40px',
         borderTop: '1px solid #e5e7eb',
         backgroundColor: '#ffffff',
-        padding: '24px 16px',
+        padding: '20px 14px',
         textAlign: 'center',
-        fontSize: '0.85rem',
+        fontSize: '0.82rem',
         color: '#6b7280'
       }}>
-        <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <div>
             <strong>LocalReach</strong> — Built for Campus to Cloud Hackathon @ Techfest IIT Bombay 2026-27 (AWS Free Tier).
           </div>
-          <div style={{ fontSize: '0.78rem', color: '#9ca3af' }}>
+          <div style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
             F1 (Shop Brief) · F2 (Match Engine) · F3 (DM & Deal Pack) · F4 (Creator Register) · F5 (Deal Tracker)
           </div>
         </div>

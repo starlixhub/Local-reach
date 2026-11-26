@@ -4,10 +4,9 @@ import { ArrowRight, Store, Video, Sparkles, ShieldCheck } from 'lucide-react';
 interface HomeProps {
   onNavigate: (page: string) => void;
   isHindi?: boolean;
-  onToggleHindi?: () => void;
 }
 
-export const Home: React.FC<HomeProps> = ({ onNavigate, isHindi = false, onToggleHindi }) => {
+export const Home: React.FC<HomeProps> = ({ onNavigate, isHindi = false }) => {
   const content = {
     en: {
       badge: 'Campus to Cloud Hackathon · AWS Free Tier Build',
@@ -42,56 +41,37 @@ export const Home: React.FC<HomeProps> = ({ onNavigate, isHindi = false, onToggl
   const t = isHindi ? content.hi : content.en;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-      {/* Top Banner & Lang toggle */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      {/* Top Badge */}
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
         <span style={{
           fontSize: '0.78rem',
           backgroundColor: '#fef3c7',
           color: '#92400e',
-          padding: '4px 10px',
+          padding: '4px 12px',
           borderRadius: '9999px',
           fontWeight: 600,
-          display: 'flex',
+          display: 'inline-flex',
           alignItems: 'center',
-          gap: '6px'
+          gap: '6px',
+          textAlign: 'center'
         }}>
           <Sparkles size={13} /> {t.badge}
         </span>
-
-        {onToggleHindi && (
-          <button
-            onClick={onToggleHindi}
-            style={{
-              background: 'none',
-              border: '1px solid #d1d5db',
-              borderRadius: '6px',
-              padding: '4px 10px',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              fontWeight: 600,
-              color: '#374151'
-            }}
-          >
-            {isHindi ? '🌐 Switch to English' : '🇮🇳 हिंदी में देखें'}
-          </button>
-        )}
       </div>
 
       {/* Hero section */}
       <div style={{
         textAlign: 'center',
-        padding: '36px 16px',
+        padding: '30px 16px',
         backgroundColor: '#ffffff',
         borderRadius: '16px',
         border: '1px solid #e5e7eb',
         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.04)'
       }}>
-        <h1 style={{
-          fontSize: '2rem',
+        <h1 className="hero-title" style={{
           fontWeight: 800,
           color: '#14532d',
-          lineHeight: 1.25,
           marginBottom: '14px',
           maxWidth: '650px',
           marginLeft: 'auto',
@@ -101,10 +81,10 @@ export const Home: React.FC<HomeProps> = ({ onNavigate, isHindi = false, onToggl
         </h1>
 
         <p style={{
-          fontSize: '1.15rem',
+          fontSize: '1.05rem',
           color: '#4b5563',
           maxWidth: '520px',
-          margin: '0 auto 28px auto',
+          margin: '0 auto 24px auto',
           lineHeight: 1.5
         }}>
           {t.subline}
@@ -113,25 +93,25 @@ export const Home: React.FC<HomeProps> = ({ onNavigate, isHindi = false, onToggl
         <div style={{
           display: 'flex',
           justifyContent: 'center',
-          gap: '14px',
+          gap: '12px',
           flexWrap: 'wrap',
-          marginBottom: '24px'
+          marginBottom: '20px'
         }}>
           <button
             onClick={() => onNavigate('brief')}
             style={{
-              padding: '14px 24px',
+              padding: '12px 20px',
               backgroundColor: '#14532d',
               color: '#ffffff',
-              borderRadius: '10px',
+              borderRadius: '8px',
               border: 'none',
-              fontSize: '1rem',
+              fontSize: '0.95rem',
               fontWeight: 700,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: '0 4px 12px rgba(20, 83, 45, 0.25)'
+              boxShadow: '0 4px 12px rgba(20, 83, 45, 0.2)'
             }}
           >
             <Store size={18} /> {t.ctaShop} <ArrowRight size={16} />
@@ -140,12 +120,12 @@ export const Home: React.FC<HomeProps> = ({ onNavigate, isHindi = false, onToggl
           <button
             onClick={() => onNavigate('creator-register')}
             style={{
-              padding: '14px 24px',
+              padding: '12px 20px',
               backgroundColor: '#f3f4f6',
               color: '#1f2937',
-              borderRadius: '10px',
+              borderRadius: '8px',
               border: '1px solid #d1d5db',
-              fontSize: '1rem',
+              fontSize: '0.95rem',
               fontWeight: 600,
               cursor: 'pointer',
               display: 'flex',
@@ -158,43 +138,45 @@ export const Home: React.FC<HomeProps> = ({ onNavigate, isHindi = false, onToggl
         </div>
 
         <div style={{
-          fontSize: '0.85rem',
+          fontSize: '0.8rem',
           color: '#059669',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: '6px',
-          fontWeight: 500
+          fontWeight: 500,
+          textAlign: 'center',
+          flexWrap: 'wrap'
         }}>
           <ShieldCheck size={16} /> {t.trust}
         </div>
       </div>
 
       {/* Feature Value Props */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px' }}>
-        <div style={{ padding: '20px', backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb' }}>
-          <div style={{ fontWeight: 700, color: '#14532d', marginBottom: '8px', fontSize: '1.05rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
+        <div style={{ padding: '18px', backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb' }}>
+          <div style={{ fontWeight: 700, color: '#14532d', marginBottom: '6px', fontSize: '1rem' }}>
             🏪 {t.card1Title}
           </div>
-          <div style={{ fontSize: '0.9rem', color: '#6b7280', lineHeight: 1.4 }}>
+          <div style={{ fontSize: '0.88rem', color: '#6b7280', lineHeight: 1.4 }}>
             {t.card1Desc}
           </div>
         </div>
 
-        <div style={{ padding: '20px', backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb' }}>
-          <div style={{ fontWeight: 700, color: '#b45309', marginBottom: '8px', fontSize: '1.05rem' }}>
+        <div style={{ padding: '18px', backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb' }}>
+          <div style={{ fontWeight: 700, color: '#b45309', marginBottom: '6px', fontSize: '1rem' }}>
             💰 {t.card2Title}
           </div>
-          <div style={{ fontSize: '0.9rem', color: '#6b7280', lineHeight: 1.4 }}>
+          <div style={{ fontSize: '0.88rem', color: '#6b7280', lineHeight: 1.4 }}>
             {t.card2Desc}
           </div>
         </div>
 
-        <div style={{ padding: '20px', backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb' }}>
-          <div style={{ fontWeight: 700, color: '#1e40af', marginBottom: '8px', fontSize: '1.05rem' }}>
+        <div style={{ padding: '18px', backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb' }}>
+          <div style={{ fontWeight: 700, color: '#1e40af', marginBottom: '6px', fontSize: '1rem' }}>
             📄 {t.card3Title}
           </div>
-          <div style={{ fontSize: '0.9rem', color: '#6b7280', lineHeight: 1.4 }}>
+          <div style={{ fontSize: '0.88rem', color: '#6b7280', lineHeight: 1.4 }}>
             {t.card3Desc}
           </div>
         </div>
