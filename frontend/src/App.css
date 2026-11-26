@@ -1,9 +1,30 @@
-/* Global responsive utilities for LocalReach */
+/* 
+  LocalReach Design System: Option B - "Warm Parchment & Deep Botanical"
+  Inspired by Stripe Press & Editorial Architecture.
+*/
+
 :root {
-  --primary: #14532d;
-  --primary-light: #f0fdf4;
-  --amber: #b45309;
-  --amber-light: #fef3c7;
+  --bg-parchment: #FBF9F5;
+  --surface-card: #FFFFFF;
+  --border-subtle: #E8E4DC;
+  --border-strong: #D5CEBE;
+  
+  --ink-primary: #0C2B1A;
+  --ink-charcoal: #1C1917;
+  --ink-muted: #57534E;
+  --ink-light: #78716C;
+
+  --accent-gold: #B45309;
+  --accent-gold-light: #FEF3C7;
+  --accent-gold-border: #FDE68A;
+
+  --botanical-dark: #0A2616;
+  --botanical-primary: #14532D;
+  --botanical-soft: #F0FDF4;
+  --botanical-border: #BBF7D0;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: 'Newsreader', 'Georgia', 'Cambria', serif;
 }
 
 * {
@@ -16,7 +37,9 @@ html, body {
   width: 100%;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  background-color: #f8fafc;
+  background-color: var(--bg-parchment);
+  color: var(--ink-charcoal);
+  font-family: var(--font-sans);
 }
 
 #root {
@@ -24,23 +47,42 @@ html, body {
   overflow-x: hidden;
 }
 
-/* Responsive typography & containers */
-.hero-title {
-  font-size: 1.45rem !important;
-  line-height: 1.35 !important;
-  word-break: normal !important;
-  white-space: normal !important;
+/* Editorial typography */
+.editorial-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  font-size: clamp(1.8rem, 5vw, 2.75rem) !important;
+  line-height: 1.18 !important;
   text-wrap: balance;
-  margin: 0 auto 12px auto !important;
+  margin: 0 auto 16px auto !important;
 }
 
-@media (min-width: 640px) {
-  .hero-title {
-    font-size: 2rem !important;
-  }
+.editorial-subhead {
+  font-size: 1.08rem;
+  color: var(--ink-muted);
+  line-height: 1.6;
+  font-weight: 400;
+  max-width: 540px;
+  margin: 0 auto 26px auto;
 }
 
-/* Nav scrolling & wrapping on mobile */
+/* Floating parchment cards */
+.parchment-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: 0 4px 20px -2px rgba(28, 25, 23, 0.04), 0 1px 3px rgba(28, 25, 23, 0.02);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.parchment-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 8px 28px -4px rgba(28, 25, 23, 0.07);
+}
+
+/* Horizontal scrollable nav for mobile */
 .nav-scroll {
   display: flex;
   gap: 6px;
@@ -55,7 +97,7 @@ html, body {
   display: none;
 }
 
-/* Grid for budget buttons */
+/* Budget grid */
 .budget-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -68,15 +110,54 @@ html, body {
   }
 }
 
-/* Responsive cards grid */
-.cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
+/* Primary botanical button with gold edge */
+.btn-botanical {
+  background-color: var(--botanical-dark);
+  color: #FFFFFF;
+  border: 1px solid var(--botanical-primary);
+  border-radius: 8px;
+  padding: 12px 22px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(12, 43, 26, 0.15);
+  transition: background-color 0.15s ease, transform 0.1s ease;
 }
 
-@media (max-width: 640px) {
-  .cards-grid {
-    grid-template-columns: 1fr;
-  }
+.btn-botanical:hover {
+  background-color: #0E351F;
+}
+
+.btn-botanical:active {
+  transform: translateY(1px);
+}
+
+/* Secondary outline button */
+.btn-parchment {
+  background-color: #FFFFFF;
+  color: var(--ink-charcoal);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-parchment:hover {
+  border-color: var(--ink-light);
+  background-color: #FAF8F5;
+}
+
+/* Gold pill badge */
+.badge-gold {
+  background-color: #FFFDF7;
+  color: #92400E;
+  border: 1px solid var(--accent-gold-border);
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }

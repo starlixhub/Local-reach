@@ -102,8 +102,7 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
     try {
       const { dm_text } = await ensureDeal();
       const encoded = encodeURIComponent(dm_text);
-      const cleanPhone = creator.phone ? creator.phone.replace(/\D/g, '') : '';
-      const waUrl = cleanPhone ? `https://wa.me/${cleanPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+      const waUrl = `https://api.whatsapp.com/send?text=${encoded}`;
       window.open(waUrl, '_blank');
       setWhatsappSuccess(true);
       setTimeout(() => setWhatsappSuccess(false), 2500);
@@ -144,37 +143,37 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
 
   return (
     <>
-      <div style={{
-        border: '1px solid #e5e7eb',
-        borderRadius: '12px',
-        padding: '16px',
-        backgroundColor: '#ffffff',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+      <div className="parchment-card" style={{
+        padding: '18px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '12px',
+        gap: '14px',
         position: 'relative'
       }}>
+        {/* Card Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: '#111827' }}>{creator.name}</h3>
+              <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 700, color: 'var(--ink-charcoal)' }}>
+                {creator.name}
+              </h3>
               {creator.source === 'registered' && (
-                <span style={{ fontSize: '0.75rem', backgroundColor: '#e0e7ff', color: '#4338ca', padding: '2px 6px', borderRadius: '4px', fontWeight: 500 }}>
+                <span style={{ fontSize: '0.72rem', backgroundColor: '#e0e7ff', color: '#4338ca', padding: '2px 7px', borderRadius: '4px', fontWeight: 600 }}>
                   {isHindi ? 'नया' : 'New'}
                 </span>
               )}
             </div>
-            <div style={{ color: '#6b7280', fontSize: '0.9rem' }}>{creator.handle}</div>
+            <div style={{ color: 'var(--ink-light)', fontSize: '0.88rem', marginTop: '2px' }}>{creator.handle}</div>
           </div>
 
           <span style={{
             fontSize: '0.75rem',
-            padding: '4px 8px',
+            padding: '4px 10px',
             borderRadius: '9999px',
             fontWeight: 600,
-            backgroundColor: isExact ? '#dcfce7' : '#fef3c7',
-            color: isExact ? '#15803d' : '#b45309',
+            backgroundColor: isExact ? 'var(--botanical-soft)' : 'var(--accent-gold-light)',
+            color: isExact ? 'var(--botanical-primary)' : 'var(--accent-gold)',
+            border: isExact ? '1px solid var(--botanical-border)' : '1px solid var(--accent-gold-border)',
             display: 'flex',
             alignItems: 'center',
             gap: '4px'
@@ -184,61 +183,70 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
           </span>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', fontSize: '0.85rem', color: '#4b5563' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '4px', backgroundColor: '#f3f4f6', padding: '3px 8px', borderRadius: '6px' }}>
-            <MapPin size={13} color="#14532d" /> {creator.city}
+        {/* Badges */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '4px', backgroundColor: '#F5F2EB', padding: '3px 8px', borderRadius: '6px' }}>
+            <MapPin size={12} color="var(--botanical-dark)" /> {creator.city}
           </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '4px', backgroundColor: '#f3f4f6', padding: '3px 8px', borderRadius: '6px' }}>
-            <Tag size={13} color="#14532d" /> {creator.category}
+          <span style={{ display: 'flex', alignItems: 'center', gap: '4px', backgroundColor: '#F5F2EB', padding: '3px 8px', borderRadius: '6px' }}>
+            <Tag size={12} color="var(--botanical-dark)" /> {creator.category}
           </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '4px', backgroundColor: '#f3f4f6', padding: '3px 8px', borderRadius: '6px' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '4px', backgroundColor: '#F5F2EB', padding: '3px 8px', borderRadius: '6px' }}>
             🗣️ {creator.language}
           </span>
         </div>
 
+        {/* Stats Grid */}
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(3, 1fr)',
-          padding: '10px',
-          backgroundColor: '#f9fafb',
-          borderRadius: '8px',
+          padding: '12px 8px',
+          backgroundColor: '#FAF8F5',
+          borderRadius: '10px',
+          border: '1px solid var(--border-subtle)',
           textAlign: 'center'
         }}>
           <div>
-            <div style={{ color: '#6b7280', fontSize: '0.75rem' }}>{isHindi ? 'फॉलोअर्स' : 'Followers'}</div>
-            <div style={{ fontWeight: 600, fontSize: '0.95rem', color: '#111827' }}>
+            <div style={{ color: 'var(--ink-light)', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {isHindi ? 'फॉलोअर्स' : 'Followers'}
+            </div>
+            <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--ink-charcoal)', marginTop: '2px' }}>
               {creator.followers >= 1000 ? `${(creator.followers / 1000).toFixed(1)}k` : creator.followers}
             </div>
           </div>
-          <div>
-            <div style={{ color: '#6b7280', fontSize: '0.75rem' }}>{isHindi ? 'एंगेजमेंट' : 'Engagement'}</div>
-            <div style={{ fontWeight: 600, fontSize: '0.95rem', color: '#14532d', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
+          <div style={{ borderLeft: '1px solid var(--border-subtle)', borderRight: '1px solid var(--border-subtle)' }}>
+            <div style={{ color: 'var(--ink-light)', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {isHindi ? 'एंगेजमेंट' : 'Engagement'}
+            </div>
+            <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--botanical-primary)', marginTop: '2px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
               <TrendingUp size={12} /> {creator.engagement_rate}%
             </div>
           </div>
           <div>
-            <div style={{ color: '#6b7280', fontSize: '0.75rem' }}>{isHindi ? `${deliverable} दर` : `${deliverable} Rate`}</div>
-            <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#b45309' }}>
+            <div style={{ color: 'var(--ink-light)', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {isHindi ? `${deliverable} दर` : `${deliverable} Rate`}
+            </div>
+            <div style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--accent-gold)', marginTop: '2px' }}>
               ₹{rate?.toLocaleString()}
             </div>
           </div>
         </div>
 
-        <div style={{ fontSize: '0.85rem', color: '#4b5563', fontStyle: 'italic' }}>
+        <div style={{ fontSize: '0.86rem', color: 'var(--ink-muted)', fontStyle: 'italic', lineHeight: 1.45 }}>
           "{creator.bio}"
         </div>
 
         {creator.match_reason && (
-          <div style={{ fontSize: '0.78rem', color: '#047857', backgroundColor: '#ecfdf5', padding: '6px 10px', borderRadius: '6px' }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--botanical-dark)', backgroundColor: 'var(--botanical-soft)', border: '1px solid var(--botanical-border)', padding: '6px 10px', borderRadius: '6px' }}>
             💡 {creator.match_reason}
           </div>
         )}
 
         {/* Action Buttons */}
         <div style={{
-          marginTop: '6px',
+          marginTop: '4px',
           paddingTop: '12px',
-          borderTop: '1px solid #f3f4f6',
+          borderTop: '1px solid var(--border-subtle)',
           display: 'grid',
           gridTemplateColumns: '1fr 1fr',
           gap: '8px'
@@ -248,9 +256,9 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
             disabled={loadingAction}
             style={{
               padding: '8px 10px',
-              backgroundColor: copySuccess ? '#dcfce7' : '#ffffff',
-              color: copySuccess ? '#15803d' : '#14532d',
-              border: '1px solid #14532d',
+              backgroundColor: copySuccess ? 'var(--botanical-soft)' : '#FFFFFF',
+              color: copySuccess ? 'var(--botanical-primary)' : 'var(--botanical-dark)',
+              border: copySuccess ? '1px solid var(--botanical-border)' : '1px solid var(--border-subtle)',
               borderRadius: '6px',
               fontSize: '0.82rem',
               fontWeight: 600,
@@ -270,9 +278,9 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
             disabled={loadingAction}
             style={{
               padding: '8px 10px',
-              backgroundColor: '#ffffff',
-              color: '#374151',
-              border: '1px solid #d1d5db',
+              backgroundColor: '#FFFFFF',
+              color: 'var(--ink-charcoal)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: '6px',
               fontSize: '0.82rem',
               fontWeight: 600,
@@ -292,9 +300,9 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
             disabled={loadingAction}
             style={{
               padding: '8px 10px',
-              backgroundColor: whatsappSuccess ? '#dcfce7' : '#ffffff',
-              color: whatsappSuccess ? '#15803d' : '#2563eb',
-              border: '1px solid #2563eb',
+              backgroundColor: whatsappSuccess ? '#e0f2fe' : '#FFFFFF',
+              color: '#0284c7',
+              border: '1px solid var(--border-subtle)',
               borderRadius: '6px',
               fontSize: '0.82rem',
               fontWeight: 600,
@@ -314,9 +322,9 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
             disabled={loadingAction}
             style={{
               padding: '8px 10px',
-              backgroundColor: '#ffffff',
-              color: '#b45309',
-              border: '1px solid #b45309',
+              backgroundColor: '#FFFFFF',
+              color: 'var(--accent-gold)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: '6px',
               fontSize: '0.82rem',
               fontWeight: 600,
@@ -334,24 +342,23 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
           <button
             onClick={handleMarkContacted}
             disabled={loadingAction || contacted}
+            className="btn-botanical"
             style={{
               gridColumn: 'span 2',
-              padding: '8px 10px',
-              backgroundColor: contacted ? '#f3f4f6' : '#14532d',
-              color: contacted ? '#6b7280' : '#ffffff',
-              border: 'none',
-              borderRadius: '6px',
-              fontSize: '0.82rem',
-              fontWeight: 600,
+              padding: '9px 12px',
+              fontSize: '0.84rem',
+              backgroundColor: contacted ? '#FAF8F5' : 'var(--botanical-dark)',
+              color: contacted ? 'var(--ink-light)' : '#FFFFFF',
+              border: contacted ? '1px solid var(--border-subtle)' : '1px solid var(--botanical-primary)',
               cursor: contacted ? 'default' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '5px'
+              gap: '6px'
             }}
           >
             <CheckCircle2 size={14} />
-            {contacted ? (isHindi ? 'संपर्क किया गया ✓ (ट्रैकर में जोड़ा)' : 'Contacted ✓ (Added to Tracker)') : (isHindi ? 'संपर्क किया मार्क करें' : 'Mark Contacted')}
+            {contacted ? (isHindi ? 'संपर्क किया गया ✓' : 'Contacted ✓ (In Tracker)') : (isHindi ? 'संपर्क किया मार्क करें' : 'Mark Contacted')}
           </button>
         </div>
       </div>
@@ -364,46 +371,44 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          backgroundColor: 'rgba(28, 25, 23, 0.45)',
+          backdropFilter: 'blur(3px)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           zIndex: 100,
           padding: '16px'
         }}>
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            maxWidth: '520px',
+          <div className="parchment-card" style={{
+            maxWidth: '540px',
             width: '100%',
             padding: '24px',
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
             display: 'flex',
             flexDirection: 'column',
             gap: '16px'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', color: '#14532d', fontWeight: 700 }}>
+              <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--ink-primary)', fontWeight: 700 }}>
                 {isHindi ? `DM मेसेज पूर्वावलोकन (${creator.handle})` : `DM Pitch Preview (${creator.handle})`}
               </h3>
               <button
                 onClick={() => setShowPreviewModal(false)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6b7280' }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-light)' }}
               >
                 <X size={20} />
               </button>
             </div>
 
             <div style={{
-              backgroundColor: '#f9fafb',
-              padding: '14px',
+              backgroundColor: '#FAF8F5',
+              padding: '16px',
               borderRadius: '8px',
               fontSize: '0.9rem',
               whiteSpace: 'pre-wrap',
-              lineHeight: 1.5,
-              color: '#374151',
-              border: '1px solid #e5e7eb',
-              maxHeight: '300px',
+              lineHeight: 1.55,
+              color: 'var(--ink-charcoal)',
+              border: '1px solid var(--border-subtle)',
+              maxHeight: '320px',
               overflowY: 'auto'
             }}>
               {currentDmText}
@@ -412,7 +417,8 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
                 onClick={() => setShowPreviewModal(false)}
-                style={{ padding: '8px 14px', borderRadius: '6px', border: '1px solid #d1d5db', background: '#fff', cursor: 'pointer', fontSize: '0.88rem' }}
+                className="btn-parchment"
+                style={{ padding: '8px 16px', fontSize: '0.88rem' }}
               >
                 {isHindi ? 'बंद करें' : 'Close'}
               </button>
@@ -423,7 +429,8 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
                   setShowPreviewModal(false);
                   setTimeout(() => setCopySuccess(false), 2500);
                 }}
-                style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', background: '#14532d', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: '0.88rem' }}
+                className="btn-botanical"
+                style={{ padding: '8px 18px', fontSize: '0.88rem' }}
               >
                 {isHindi ? 'कॉपी करें' : 'Copy Pitch'}
               </button>
