@@ -5,6 +5,9 @@ POST /briefs
 GET  /match?brief_id=...
 POST /creators
 GET  /creators
+POST /deals
+PATCH /deals/{deal_id}
+GET  /tracker?phone=...
 """
 from http.server import HTTPServer, BaseHTTPRequestHandler
 import json
@@ -18,6 +21,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from brief import lambda_handler as brief_handler
 from creator import lambda_handler as creator_handler
 from match import lambda_handler as match_handler
+from dealpack import lambda_handler as dealpack_handler
+from tracker import lambda_handler as tracker_handler
 
 class LocalReachHandler(BaseHTTPRequestHandler):
     def _send_lambda_response(self, res):
@@ -59,6 +64,9 @@ class LocalReachHandler(BaseHTTPRequestHandler):
         elif path.startswith("/briefs"):
             res = brief_handler(event, None)
             self._send_lambda_response(res)
+        elif path.startswith("/tracker"):
+            res = tracker_handler(event, None)
+            self._send_lambda_response(res)
         else:
             self._send_lambda_response({"statusCode": 404, "body": json.dumps({"error": "Not found"})})
 
@@ -79,6 +87,31 @@ class LocalReachHandler(BaseHTTPRequestHandler):
             self._send_lambda_response(res)
         elif path == "/creators":
             res = creator_handler(event, None)
+            self._send_lambda_response(res)
+        elif path == "/deals":
+            res = dealpack_handler(event, None)
+            self._send_lambda_response(res)
+        else:
+            self._send_lambda_response({"statusCode": 404, "body": json.dumps({"error": "Not found"})})
+
+    def do_PATCH(self):
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+        content_length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(content_length).decode("utf-8") if content_length > 0 else ""
+
+        path_parts = path.strip("/").split("/")
+        deal_id = path_parts[1] if len(path_parts) > 1 and path_parts[0] == "deals" else None
+
+        event = {
+            "httpMethod": "PATCH",
+            "path": path,
+            "pathParameters": {"deal_id": deal_id} if deal_id else {},
+            "body": body
+        }
+
+        if path.startswith("/deals"):
+            res = dealpack_handler(event, None)
             self._send_lambda_response(res)
         else:
             self._send_lambda_response({"statusCode": 404, "body": json.dumps({"error": "Not found"})})

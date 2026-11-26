@@ -3,13 +3,15 @@ import { Home } from './pages/Home';
 import { BriefPage } from './pages/Brief';
 import { ResultsPage } from './pages/Results';
 import { CreatorRegisterPage } from './pages/CreatorRegister';
-import { Store, Video, Home as HomeIcon } from 'lucide-react';
+import { Tracker } from './pages/Tracker';
+import { Store, Video, Home as HomeIcon, ClipboardList } from 'lucide-react';
 
 export function App() {
-  const [currentPage, setCurrentPage] = useState<'home' | 'brief' | 'results' | 'creator-register'>('home');
+  const [currentPage, setCurrentPage] = useState<'home' | 'brief' | 'results' | 'creator-register' | 'tracker'>('home');
   const [currentBriefId, setCurrentBriefId] = useState<string>('');
+  const [trackerPhone, setTrackerPhone] = useState<string>('9826012345');
 
-  const navigateTo = (page: 'home' | 'brief' | 'results' | 'creator-register') => {
+  const navigateTo = (page: 'home' | 'brief' | 'results' | 'creator-register' | 'tracker') => {
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -17,6 +19,12 @@ export function App() {
   const handleBriefCreated = (briefId: string) => {
     setCurrentBriefId(briefId);
     setCurrentPage('results');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleGoToTracker = (phone: string) => {
+    setTrackerPhone(phone);
+    setCurrentPage('tracker');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -41,7 +49,9 @@ export function App() {
           padding: '12px 16px',
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center'
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '10px'
         }}>
           <div
             onClick={() => navigateTo('home')}
@@ -72,7 +82,7 @@ export function App() {
             </div>
           </div>
 
-          <nav style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <nav style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
             <button
               onClick={() => navigateTo('home')}
               style={{
@@ -80,8 +90,8 @@ export function App() {
                 color: currentPage === 'home' ? '#14532d' : '#4b5563',
                 border: 'none',
                 borderRadius: '6px',
-                padding: '8px 12px',
-                fontSize: '0.9rem',
+                padding: '8px 10px',
+                fontSize: '0.88rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
@@ -99,8 +109,8 @@ export function App() {
                 color: currentPage === 'brief' || currentPage === 'results' ? '#14532d' : '#4b5563',
                 border: 'none',
                 borderRadius: '6px',
-                padding: '8px 12px',
-                fontSize: '0.9rem',
+                padding: '8px 10px',
+                fontSize: '0.88rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
@@ -112,14 +122,33 @@ export function App() {
             </button>
 
             <button
+              onClick={() => navigateTo('tracker')}
+              style={{
+                background: currentPage === 'tracker' ? '#f0fdf4' : 'none',
+                color: currentPage === 'tracker' ? '#14532d' : '#4b5563',
+                border: 'none',
+                borderRadius: '6px',
+                padding: '8px 10px',
+                fontSize: '0.88rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px'
+              }}
+            >
+              <ClipboardList size={16} /> Tracker
+            </button>
+
+            <button
               onClick={() => navigateTo('creator-register')}
               style={{
                 background: currentPage === 'creator-register' ? '#f0fdf4' : 'none',
                 color: currentPage === 'creator-register' ? '#14532d' : '#4b5563',
                 border: 'none',
                 borderRadius: '6px',
-                padding: '8px 12px',
-                fontSize: '0.9rem',
+                padding: '8px 10px',
+                fontSize: '0.88rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
@@ -137,7 +166,19 @@ export function App() {
       <main style={{ maxWidth: '1000px', margin: '0 auto', padding: '24px 16px' }}>
         {currentPage === 'home' && <Home onNavigate={(p) => navigateTo(p as any)} />}
         {currentPage === 'brief' && <BriefPage onSuccess={handleBriefCreated} />}
-        {currentPage === 'results' && <ResultsPage briefId={currentBriefId} onBack={() => navigateTo('brief')} />}
+        {currentPage === 'results' && (
+          <ResultsPage
+            briefId={currentBriefId}
+            onBack={() => navigateTo('brief')}
+            onGoToTracker={handleGoToTracker}
+          />
+        )}
+        {currentPage === 'tracker' && (
+          <Tracker
+            initialPhone={trackerPhone}
+            onNavigateHome={() => navigateTo('brief')}
+          />
+        )}
         {currentPage === 'creator-register' && <CreatorRegisterPage onSuccess={() => navigateTo('brief')} />}
       </main>
 
@@ -156,7 +197,7 @@ export function App() {
             <strong>LocalReach</strong> — Built for Campus to Cloud Hackathon @ Techfest IIT Bombay 2026-27 (AWS Free Tier).
           </div>
           <div style={{ fontSize: '0.78rem', color: '#9ca3af' }}>
-            F1 (Shop Brief) · F2 (Match Engine) · F4 (Creator Register) · Day 1 Scope Complete.
+            F1 (Shop Brief) · F2 (Match Engine) · F3 (DM & Deal Pack) · F4 (Creator Register) · F5 (Deal Tracker)
           </div>
         </div>
       </footer>

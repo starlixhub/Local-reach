@@ -1,18 +1,16 @@
-import type { Brief, Creator, MatchResponse } from './data';
+import type { Brief, Creator, MatchResponse, Deal, TrackerResponse } from './data';
 import seedCreators from '../../../backend/seed/creators.json';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 
-// Fallback in-memory storage for offline / local-only frontend demo
 const LOCAL_STORAGE_BRIEFS_KEY = 'localreach_briefs';
 const LOCAL_STORAGE_CREATORS_KEY = 'localreach_creators';
+const LOCAL_STORAGE_DEALS_KEY = 'localreach_deals';
 
 function getStoredCreators(): Creator[] {
   try {
     const stored = localStorage.getItem(LOCAL_STORAGE_CREATORS_KEY);
-    if (stored) {
-      return JSON.parse(stored);
-    }
+    if (stored) return JSON.parse(stored);
   } catch (e) {
     console.error(e);
   }
@@ -29,7 +27,7 @@ function saveRegisteredCreator(creator: Creator) {
   }
 }
 
-function getStoredBrief(briefId: string): Brief | null {
+export function getStoredBrief(briefId: string): Brief | null {
   try {
     const list: Brief[] = JSON.parse(localStorage.getItem(LOCAL_STORAGE_BRIEFS_KEY) || '[]');
     return list.find(b => b.brief_id === briefId) || null;
@@ -43,6 +41,31 @@ function saveBriefLocal(brief: Brief) {
     const list: Brief[] = JSON.parse(localStorage.getItem(LOCAL_STORAGE_BRIEFS_KEY) || '[]');
     list.unshift(brief);
     localStorage.setItem(LOCAL_STORAGE_BRIEFS_KEY, JSON.stringify(list));
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function getStoredDeals(): Deal[] {
+  try {
+    const stored = localStorage.getItem(LOCAL_STORAGE_DEALS_KEY);
+    if (stored) return JSON.parse(stored);
+  } catch (e) {
+    console.error(e);
+  }
+  return [];
+}
+
+function saveDealLocal(deal: Deal) {
+  const all = getStoredDeals();
+  const existingIdx = all.findIndex(d => d.deal_id === deal.deal_id);
+  if (existingIdx >= 0) {
+    all[existingIdx] = deal;
+  } else {
+    all.unshift(deal);
+  }
+  try {
+    localStorage.setItem(LOCAL_STORAGE_DEALS_KEY, JSON.stringify(all));
   } catch (e) {
     console.error(e);
   }
@@ -64,7 +87,6 @@ export async function createBrief(briefData: Omit<Brief, 'brief_id' | 'created_a
     }
   }
 
-  // Deterministic local engine
   const brief_id = `br_${Math.random().toString(36).substring(2, 10)}`;
   const fullBrief: Brief = {
     ...briefData,
@@ -95,7 +117,6 @@ export async function getMatch(briefId: string): Promise<MatchResponse> {
 
   const all = getStoredCreators();
 
-  // Tiered relaxation per §6 F2
   const exact = all.filter(c => c.city === brief.city && c.language === brief.language && c.category === brief.category)
     .map(c => ({ ...c, match_type: 'Exact match', match_reason: `Exact match: ${c.city} · ${c.language} · ${c.category}` }));
 
@@ -241,5 +262,187 @@ export async function registerCreator(data: Partial<Creator>): Promise<{ creator
     creator_id: newCreator.creator_id,
     confirmation: "You're live! You will now appear in local shop matches.",
     creator: newCreator
+  };
+}
+
+export async function createDeal(payload: {
+  brief_id: string;
+  creator_id: string;
+  rate?: number;
+  shop_name?: string;
+  city?: string;
+  language?: string;
+  category?: string;
+  deliverable_type?: string;
+  phone?: string;
+  offer?: string;
+  date_needed?: string;
+  creator_name?: string;
+  creator_handle?: string;
+}): Promise<{ deal_id: string; dm_text: string; deal_pack_pdf_url: string; deal_pack_data: any; deal: Deal }> {
+  if (API_BASE) {
+    try {
+      const res = await fetch(`${API_BASE}/deals`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        saveDealLocal(data.deal);
+        return data;
+      }
+    } catch (err) {
+      console.warn('API Gateway unavailable, creating deal locally:', err);
+    }
+  }
+
+  // Fallback in-app deal creation
+  const deal_id = `dl_${Math.random().toString(36).substring(2, 10)}`;
+  const rate = payload.rate || 1000;
+  const deliverable = payload.deliverable_type || 'Reel';
+  const shopName = payload.shop_name || 'Indore Sweets';
+  const creatorName = payload.creator_name || 'Creator';
+  const city = payload.city || 'Indore';
+  const lang = payload.language || 'Hindi';
+
+  const hindiTemplate = `नमस्ते ${creatorName}! 🙏\n\nमैं ${shopName} (${city}) से बात कर रहा हूँ। हमें आपका काम और कंटेंट बहुत पसंद आया।\nहम अपने ब्रांड के प्रचार के लिए आपके साथ 1 ${deliverable} का कोलैबोरेशन करना चाहते हैं।\n\n💰 हमारा बजट: ₹${rate.toLocaleString()} (50% काम शुरू होने पर, 50% पोस्ट होने पर)\n🎁 अतिरिक्त लाभ: ${payload.offer || 'Free goodies'}\n📅 अपेक्षित दिनांक: ${payload.date_needed || 'Within 7 days'}\n\nशर्तें और ASCI गाइडलाइन्स का पूरा विवरण हमारे रेडी डील पैक में है। क्या आप उपलब्ध हैं? जवाब दें!`;
+  const englishTemplate = `Hello ${creatorName}! 👋\n\nWe are reaching out from ${shopName} (${city}). We would love to collaborate with you for 1 ${deliverable}.\n\n💰 Compensation: ₹${rate.toLocaleString()} (50% advance / 50% upon posting)\n🎁 Perks: ${payload.offer || 'Complimentary goods'}\n📅 Date: ${payload.date_needed || 'Within 7 days'}\n\nFull terms attached. Let us know if you are interested!`;
+
+  const dm_text = lang === 'English' ? englishTemplate : `${hindiTemplate}\n\n--- [English Translation] ---\n${englishTemplate}`;
+
+  const deal_pack_data = {
+    deal_id,
+    brief_id: payload.brief_id,
+    created_at: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    shop: {
+      name: shopName,
+      city: city,
+      phone: payload.phone || '9826012345',
+      offer: payload.offer || 'Gift box'
+    },
+    creator: {
+      name: creatorName,
+      handle: payload.creator_handle || '@creator',
+      city: city,
+      followers: 4000
+    },
+    deliverable,
+    date_needed: payload.date_needed || 'Within 7 days',
+    total_amount: rate,
+    payment_terms: '50% advance upon concept approval, 50% balance within 24 hours of live link verification.',
+    usage_rights: 'Shop retains digital non-exclusive organic reposting rights for 180 days with original creator tag.',
+    asci_disclosure: 'Mandatory #Ad or #Collab tag in the caption and visual disclosure within first 3 seconds per ASCI influencer guidelines.',
+    red_flag_checks: [
+      'No derogatory or defamatory content',
+      'No copyright-infringing audio outside approved library',
+      'Honest representation of product/experience without unverifiable claims'
+    ]
+  };
+
+  const newDeal: Deal = {
+    deal_id,
+    brief_id: payload.brief_id,
+    creator_id: payload.creator_id,
+    shop_name: shopName,
+    creator_name: creatorName,
+    creator_handle: payload.creator_handle || '@creator',
+    rate,
+    deliverable,
+    date: payload.date_needed || 'Within 7 days',
+    status: 'contacted',
+    proof_link: '',
+    paid: false,
+    dm_text,
+    deal_pack_data,
+    phone: payload.phone || '9826012345',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  };
+
+  saveDealLocal(newDeal);
+  return {
+    deal_id,
+    dm_text,
+    deal_pack_pdf_url: `/api/dealpack/${deal_id}`,
+    deal_pack_data,
+    deal: newDeal
+  };
+}
+
+export async function updateDealStatus(dealId: string, updates: Partial<Deal>): Promise<Deal> {
+  if (API_BASE) {
+    try {
+      const res = await fetch(`${API_BASE}/deals/${encodeURIComponent(dealId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        saveDealLocal(data.deal);
+        return data.deal;
+      }
+    } catch (err) {
+      console.warn('API Gateway unavailable, updating deal locally:', err);
+    }
+  }
+
+  const all = getStoredDeals();
+  const deal = all.find(d => d.deal_id === dealId);
+  if (!deal) {
+    throw new Error('Deal not found');
+  }
+
+  if (updates.status) deal.status = updates.status;
+  if (updates.proof_link !== undefined) deal.proof_link = updates.proof_link;
+  if (updates.paid !== undefined) {
+    deal.paid = updates.paid;
+    if (deal.paid && deal.status !== 'paid') deal.status = 'paid';
+  }
+  deal.updated_at = new Date().toISOString();
+
+  saveDealLocal(deal);
+  return deal;
+}
+
+export async function getTrackerData(phone: string): Promise<TrackerResponse> {
+  if (API_BASE) {
+    try {
+      const res = await fetch(`${API_BASE}/tracker?phone=${encodeURIComponent(phone)}`);
+      if (res.ok) {
+        return await res.json();
+      }
+    } catch (err) {
+      console.warn('API Gateway unavailable, fetching tracker from local store:', err);
+    }
+  }
+
+  const allDeals = getStoredDeals();
+  const cleanPhone = (p: string) => p.replace(/\D/g, '').slice(-10);
+  const target = cleanPhone(phone);
+
+  const matchedDeals = allDeals.filter(d => {
+    if (!d.phone) return true; // Include deals without explicit phone for seamless demo flow
+    return cleanPhone(d.phone) === target || target === '' || cleanPhone(d.phone).includes(target);
+  });
+
+  const totalSpent = matchedDeals.reduce((sum, d) => sum + Number(d.rate || 0), 0);
+  const totalPaid = matchedDeals.filter(d => d.paid || d.status === 'paid').reduce((sum, d) => sum + Number(d.rate || 0), 0);
+  const totalPending = totalSpent - totalPaid;
+  const postedCount = matchedDeals.filter(d => d.status === 'posted' || d.status === 'paid').length;
+
+  return {
+    phone,
+    shop_name: matchedDeals[0]?.shop_name || 'My Local Shop',
+    summary: {
+      total_budget: Math.max(5000, totalSpent),
+      spent: totalSpent,
+      paid: totalPaid,
+      pending: totalPending,
+      posted_count: postedCount,
+      deals_count: matchedDeals.length
+    },
+    deals: matchedDeals
   };
 }

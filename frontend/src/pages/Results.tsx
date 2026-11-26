@@ -1,17 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { getMatch } from '../lib/api';
-import type { MatchResponse } from '../lib/data';
+import { getMatch, getStoredBrief } from '../lib/api';
+import type { MatchResponse, Brief } from '../lib/data';
 import { CreatorCard } from '../components/CreatorCard';
-import { ArrowLeft, AlertCircle, Share2 } from 'lucide-react';
+import { ArrowLeft, AlertCircle, Share2, ClipboardList } from 'lucide-react';
 
 interface ResultsPageProps {
   briefId: string;
   onBack: () => void;
+  onGoToTracker: (phone: string) => void;
 }
 
-export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack }) => {
+export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack, onGoToTracker }) => {
   const [loading, setLoading] = useState(true);
   const [matchData, setMatchData] = useState<MatchResponse | null>(null);
+  const [briefDetails, setBriefDetails] = useState<Brief | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -20,6 +22,10 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack }) => 
         setLoading(true);
         const data = await getMatch(briefId);
         setMatchData(data);
+        const storedBrief = getStoredBrief(briefId);
+        if (storedBrief) {
+          setBriefDetails(storedBrief);
+        }
       } catch (err: any) {
         setError(err.message || 'Failed to fetch matches');
       } finally {
@@ -60,9 +66,11 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack }) => 
     );
   }
 
+  const shopPhone = briefDetails?.phone || '9826012345';
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
         <button
           onClick={onBack}
           style={{
@@ -81,9 +89,31 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack }) => 
           <ArrowLeft size={16} /> New Brief
         </button>
 
-        <span style={{ fontSize: '0.85rem', color: '#6b7280' }}>
-          Brief ID: <code style={{ backgroundColor: '#f3f4f6', padding: '2px 6px', borderRadius: '4px' }}>{matchData.brief_id}</code>
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <button
+            onClick={() => onGoToTracker(shopPhone)}
+            style={{
+              padding: '8px 14px',
+              backgroundColor: '#14532d',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '8px',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              boxShadow: '0 2px 4px rgba(20, 83, 45, 0.2)'
+            }}
+          >
+            <ClipboardList size={15} /> Track This Campaign →
+          </button>
+
+          <span style={{ fontSize: '0.82rem', color: '#6b7280' }}>
+            Brief ID: <code style={{ backgroundColor: '#f3f4f6', padding: '2px 6px', borderRadius: '4px' }}>{matchData.brief_id}</code>
+          </span>
+        </div>
       </div>
 
       {/* Campaign Budget Summary Banner */}
@@ -161,7 +191,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack }) => 
               Matched Creators ({matchData.count})
             </span>
             <span style={{ fontSize: '0.8rem', color: '#059669', fontWeight: 600 }}>
-              ✓ All {matchData.count} fit within budget
+              ✓ All {matchData.count} fit within ₹{matchData.budget.toLocaleString()} budget
             </span>
           </div>
 
@@ -171,21 +201,16 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ briefId, onBack }) => 
                 key={creator.creator_id}
                 creator={creator}
                 deliverable={matchData.deliverable}
+                briefId={matchData.brief_id}
+                shopName={matchData.shop_name}
+                city={matchData.city}
+                language={matchData.language}
+                category={matchData.category}
+                phone={shopPhone}
+                offer={briefDetails?.offer}
+                dateNeeded={briefDetails?.date_needed}
               />
             ))}
-          </div>
-
-          <div style={{
-            marginTop: '12px',
-            backgroundColor: '#ffffff',
-            padding: '16px',
-            borderRadius: '10px',
-            border: '1px solid #e5e7eb',
-            fontSize: '0.85rem',
-            color: '#6b7280',
-            textAlign: 'center'
-          }}>
-            ℹ️ <strong>Day 1 Preview:</strong> In Day 2, you can generate 1-tap WhatsApp/Instagram DMs and download formal PDF Deal Packs with ASCI disclosure.
           </div>
         </>
       )}
