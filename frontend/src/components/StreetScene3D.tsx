@@ -12,7 +12,6 @@ const POLYHAVEN_MODELS = [
   '/models/polyhaven/cardboard_box_01/cardboard_box_01_1k.gltf',
   '/models/polyhaven/ceramic_pot/ceramic_pot_1k.gltf',
   '/models/polyhaven/hanging_industrial_lamp/hanging_industrial_lamp_1k.gltf',
-  '/models/polyhaven/island_tree_01/island_tree_01_1k.gltf',
   '/models/Michelle.glb',
   '/models/readyplayer.me.glb',
   '/models/HVGirl.glb'
@@ -216,7 +215,65 @@ const FootstepTrail: React.FC<{ scrollProgressRef: React.MutableRefObject<number
 };
 
 /* ============================================================
-   PBR STREET ENVIRONMENT + REAL POLY HAVEN CC0 TREES
+   LIGHTWEIGHT PROCEDURAL ROADSIDE TREE (0 KB NETWORK DOWNLOAD)
+   ============================================================ */
+const RealisticStreetTree: React.FC<{
+  position: [number, number, number];
+  rotationY?: number;
+  scale?: number;
+}> = ({ position, rotationY = 0, scale = 1 }) => {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={[scale, scale, scale]}>
+      {/* Textured Wooden Trunk */}
+      <mesh position={[0, 1.8, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.22, 0.38, 3.6, 8]} />
+        <meshStandardMaterial color="#4A3525" roughness={0.9} />
+      </mesh>
+      {/* Trunk Base Flare */}
+      <mesh position={[0, 0.25, 0]} receiveShadow>
+        <cylinderGeometry args={[0.38, 0.55, 0.5, 8]} />
+        <meshStandardMaterial color="#3E2B1F" roughness={0.95} />
+      </mesh>
+      {/* Branches */}
+      <group position={[0, 3.2, 0]}>
+        <mesh position={[0.4, 0.3, 0.2]} rotation={[0.4, 0.2, -0.5]} castShadow>
+          <cylinderGeometry args={[0.08, 0.16, 1.2, 6]} />
+          <meshStandardMaterial color="#4A3525" roughness={0.9} />
+        </mesh>
+        <mesh position={[-0.4, 0.2, -0.3]} rotation={[-0.3, -0.4, 0.6]} castShadow>
+          <cylinderGeometry args={[0.08, 0.15, 1.1, 6]} />
+          <meshStandardMaterial color="#4A3525" roughness={0.9} />
+        </mesh>
+      </group>
+      {/* Lush Layered Indian Roadside Canopy */}
+      <group position={[0, 3.8, 0]}>
+        <mesh position={[0, 0.6, 0]} castShadow>
+          <dodecahedronGeometry args={[1.5, 1]} />
+          <meshStandardMaterial color="#2E5A27" roughness={0.8} />
+        </mesh>
+        <mesh position={[0.3, 1.3, -0.2]} castShadow>
+          <dodecahedronGeometry args={[1.1, 1]} />
+          <meshStandardMaterial color="#3E6B32" roughness={0.75} />
+        </mesh>
+        <mesh position={[-0.7, 0.3, 0.5]} castShadow>
+          <dodecahedronGeometry args={[1.0, 1]} />
+          <meshStandardMaterial color="#274E20" roughness={0.85} />
+        </mesh>
+        <mesh position={[0.7, 0.2, -0.4]} castShadow>
+          <dodecahedronGeometry args={[0.95, 1]} />
+          <meshStandardMaterial color="#345E2A" roughness={0.8} />
+        </mesh>
+        <mesh position={[-0.3, 0.8, -0.6]} castShadow>
+          <dodecahedronGeometry args={[0.85, 1]} />
+          <meshStandardMaterial color="#4A7839" roughness={0.7} />
+        </mesh>
+      </group>
+    </group>
+  );
+};
+
+/* ============================================================
+   PBR STREET ENVIRONMENT
    ============================================================ */
 const RealisticStreetEnvironment: React.FC = () => {
   const [asphaltDiff, asphaltNor, asphaltRough, pavingDiff, pavingNor, pavingRough] = useTexture([
@@ -227,8 +284,6 @@ const RealisticStreetEnvironment: React.FC = () => {
     '/textures/paving_nor.jpg',
     '/textures/paving_rough.jpg'
   ]);
-
-  const { scene: treeScene } = useGLTF('/models/polyhaven/island_tree_01/island_tree_01_1k.gltf');
 
   useEffect(() => {
     configureRepeatingTexture(asphaltDiff, 3, 32, true);
@@ -318,16 +373,15 @@ const RealisticStreetEnvironment: React.FC = () => {
         );
       })}
 
-      {/* Real Scanned Poly Haven CC0 Trees */}
+      {/* Lush Roadside Trees */}
       {trees.map((z, i) => {
         const x = i % 2 === 0 ? 6.4 : -6.4;
         return (
-          <primitive
+          <RealisticStreetTree
             key={z}
-            object={treeScene.clone(true)}
             position={[x, 0.12, z]}
-            rotation={[0, i * 1.3, 0]}
-            scale={[0.85, 0.85, 0.85]}
+            rotationY={i * 1.3}
+            scale={0.85}
           />
         );
       })}
@@ -1752,6 +1806,15 @@ const SceneProgressTracker: React.FC<{ onReady?: () => void }> = ({ onReady }) =
       onReady?.();
     }
   }, [active, progress, onReady]);
+
+  // Fail-safe timer: Reveal the scene after 2.5s maximum so user is never stuck
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onReady?.();
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [onReady]);
+
   return null;
 };
 
@@ -1781,7 +1844,7 @@ export const StreetScene3D: React.FC<StreetScene3DProps> = ({
       <StoryLightingRig scrollProgressRef={scrollProgressRef} />
 
       <Suspense fallback={null}>
-        <Environment files="/textures/sky.hdr" background={false} />
+        <Environment preset="sunset" background={false} />
         <SceneProgressTracker onReady={onReady} />
         <CinemaCameraRig scrollProgressRef={scrollProgressRef} />
         <RealisticStreetEnvironment />

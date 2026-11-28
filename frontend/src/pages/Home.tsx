@@ -101,8 +101,8 @@ export const Home: React.FC<HomeProps> = ({ onNavigate, isHindi = false }) => {
   useEffect(() => {
     if (!capability.shouldUse3D || sceneReady) return;
     const interval = setInterval(() => {
-      setLoadPct((prev) => (prev < 92 ? prev + 8 : prev));
-    }, 120);
+      setLoadPct((prev) => (prev < 98 ? prev + 14 : prev));
+    }, 60);
     return () => clearInterval(interval);
   }, [capability.shouldUse3D, sceneReady]);
 

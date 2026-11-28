@@ -7,7 +7,7 @@
 ---
 
 ## 🌐 Live Prototype & Demo
-- **Live AWS Amplify URL**: [https://main.d2x9s7m8w0q1lp.amplifyapp.com](https://main.d2x9s7m8w0q1lp.amplifyapp.com)
+- **Live AWS Amplify URL**: [https://main.dyfqx7hwq0ehx.amplifyapp.com](https://main.dyfqx7hwq0ehx.amplifyapp.com)
   *(Tested mobile-responsive, works in private/incognito mode without login friction)*
 - **Demo Script (60 seconds)**:
   1. **Shop Brief**: Enter `Pune`, `Marathi`, `Food`, budget `₹5,000`, deliverable `Reel`.
