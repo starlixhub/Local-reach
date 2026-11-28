@@ -103,8 +103,10 @@ Repo structure:
   infra/
     README.md
 9. Seeded data
-Cities (6): Indore (MP), Coimbatore (TN), Guwahati (Assam), Nagpur (MH), Jaipur (RJ), Lucknow (UP) Languages (7): Hindi, Tamil, Marathi, Bengali, Kannada, Telugu, English (Hinglish = tone, uses Hindi template) Categories (6): Food, Fashion, Local Services, Education, Grocery / Daily Needs, Salon / Beauty
-Creators: seed at least 30 — 5 per city, all nano (1,000–10,000 followers), fictional demo names only (e.g. "Asha S. — @asha.eats.indore"). Include 5 food creators in Indore (Hindi) and 5 in Coimbatore (Tamil) so the demo brief always returns 5 exact matches. File: backend/seed/creators.json
+Cities (6): Mumbai, Pune, Nagpur, Nashik, Aurangabad (Chhatrapati Sambhajinagar), Kolhapur
+Languages: Marathi (primary), Hindi, English
+Categories (6): Food, Fashion, Local Services, Education, Grocery / Daily Needs, Salon / Beauty
+Creators: seed at least 30 — 5 per city, all nano (1,000–10,000 followers), fictional demo names only (e.g. "Priya D. — @priya.eats.pune"). Include 5 food creators in Pune (Marathi) and 5 in Mumbai (Marathi) so the demo brief always returns 5 exact matches. File: backend/seed/creators.json
 Rate table (backend/seed/rate-table.json):
 • Nano 1k–10k: Reel Rs 800–1,200; Story Rs 300–500
 • Micro 10k–50k: Reel Rs 1,500–3,000; Story Rs 600–1,000
@@ -150,8 +152,8 @@ briefs: brief_id (PK), shop_name, city, language, category, budget, deliverable_
 deals: deal_id (PK), brief_id, creator_id, rate, deliverable, date, status ("contacted"|"accepted"|"posted"|"paid"), proof_link (optional), paid (boolean), dm_text, deal_pack_s3_key, created_at, updated_at
 12. Acceptance criteria (MVP is done when all pass)
 1.  Home loads on mobile in under 3 seconds, no dead buttons.
-2.  Shop brief: fill city=Indore, language=Hindi, category=Food, budget=Rs 5,000, deliverable=Reel, submit — results in under 5 seconds.
-3.  Match results: exactly 5 creators, all Indore/Hindi/Food or labelled "Nearby match", total <= Rs 5,000.
+2.  Shop brief: fill city=Pune, language=Marathi, category=Food, budget=Rs 5,000, deliverable=Reel, submit — results in under 5 seconds.
+3.  Match results: exactly 5 creators, all Pune/Marathi/Food or labelled "Nearby match", total <= Rs 5,000.
 4.  Each creator card: Copy DM works, Download deal pack works (PDF has shop + creator + amount + terms).
 5.  Creator register: submit, see confirmation, new creator appears in a fresh matching brief for the same city/language/category.
 6.  Tracker: change status to Accepted, add proof link, mark Paid — reload, changes persist.
@@ -159,9 +161,9 @@ deals: deal_id (PK), brief_id, creator_id, rate, deliverable, date, status ("con
 8.  Live URL on Amplify works from a phone, no login required.
 9.  No real creator names, no real phone numbers in seed data.
 13. Demo script (60 seconds)
-• 0–10s: "A sweet shop in Indore has Rs 5,000. No agency will take them. We will find 5 local creators in 10 seconds."
-• 10–35s: Fill the brief live (Indore, Hindi, Food, Rs 5,000, Reel). Show 5 creators, total Rs 5,000, all Hindi, food, Indore.
-• 35–55s: Tap Copy DM, show Hindi DM. Tap Download deal pack, show the PDF.
+• 0–10s: "A misal shop in Pune has Rs 5,000. No agency will take them. We will find 5 local creators in 10 seconds."
+• 10–35s: Fill the brief live (Pune, Marathi, Food, Rs 5,000, Reel). Show 5 creators, total Rs 5,000, all Marathi, food, Pune.
+• 35–55s: Tap Copy DM, show Marathi DM. Tap Download deal pack, show the PDF.
 • 55–60s: "This is for 27 lakh non-metro creators and crores of local shops. Live URL: [paste URL]."
 Q&A prep:
 • "How is this different from Reelax?" → "Reelax is for big brands. This is for a Rs 5,000 local shop — zero marginal ops cost per deal."

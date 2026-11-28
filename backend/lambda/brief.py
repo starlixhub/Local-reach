@@ -12,8 +12,15 @@ try:
 except ImportError:
     from .db import response, get_dynamo_resource
 
-VALID_CITIES = ["Indore", "Coimbatore", "Guwahati", "Nagpur", "Jaipur", "Lucknow"]
-VALID_LANGUAGES = ["Hindi", "Tamil", "Marathi", "Bengali", "Kannada", "Telugu", "English"]
+VALID_CITIES = [
+    "Mumbai",
+    "Pune",
+    "Nagpur",
+    "Nashik",
+    "Aurangabad (Chhatrapati Sambhajinagar)",
+    "Kolhapur"
+]
+VALID_LANGUAGES = ["Marathi", "Hindi", "English"]
 VALID_CATEGORIES = ["Food", "Fashion", "Local Services", "Education", "Grocery / Daily Needs", "Salon / Beauty"]
 VALID_DELIVERABLES = ["Reel", "Story", "WhatsApp video"]
 
@@ -39,19 +46,23 @@ def create_brief(event):
     except Exception:
         return response(400, {"error": "Invalid JSON in request body."})
 
-    shop_name = body.get("shop_name", "").strip()
-    city = body.get("city", "").strip()
-    language = body.get("language", "").strip()
-    category = body.get("category", "").strip()
+    shop_name = str(body.get("shop_name", "")).strip()[:100]
+    city = str(body.get("city", "")).strip()
+    language = str(body.get("language", "")).strip()
+    category = str(body.get("category", "")).strip()
     budget = body.get("budget")
-    deliverable_type = body.get("deliverable_type", "Reel").strip()
-    date_needed = body.get("date_needed", "").strip()
-    offer = body.get("offer", "").strip()
-    phone = body.get("phone", "").strip()
+    deliverable_type = str(body.get("deliverable_type", "Reel")).strip()
+    date_needed = str(body.get("date_needed", "")).strip()[:40]
+    offer = str(body.get("offer", "")).strip()[:200]
+    raw_phone = str(body.get("phone", "")).strip()
+    phone_digits = "".join(c for c in raw_phone if c.isdigit())[-10:]
+    phone = phone_digits if len(phone_digits) == 10 else raw_phone[:15]
 
     # Validation
     if not shop_name:
         return response(400, {"error": "Shop name is required."})
+    if raw_phone and len(phone_digits) < 10:
+        return response(400, {"error": "Phone number must contain at least 10 digits."})
     if not city or city not in VALID_CITIES:
         return response(400, {"error": f"City must be one of {VALID_CITIES}."})
     if not language or language not in VALID_LANGUAGES:

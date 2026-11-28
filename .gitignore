@@ -10,3 +10,7 @@ __pycache__/
 *.py[cod]
 .venv
 env/
+
+dist.zip
+*.png
+!frontend/public/logo.png

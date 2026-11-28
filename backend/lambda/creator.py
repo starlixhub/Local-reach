@@ -12,8 +12,15 @@ try:
 except ImportError:
     from .db import response, get_dynamo_resource
 
-VALID_CITIES = ["Indore", "Coimbatore", "Guwahati", "Nagpur", "Jaipur", "Lucknow"]
-VALID_LANGUAGES = ["Hindi", "Tamil", "Marathi", "Bengali", "Kannada", "Telugu", "English"]
+VALID_CITIES = [
+    "Mumbai",
+    "Pune",
+    "Nagpur",
+    "Nashik",
+    "Aurangabad (Chhatrapati Sambhajinagar)",
+    "Kolhapur"
+]
+VALID_LANGUAGES = ["Marathi", "Hindi", "English"]
 VALID_CATEGORIES = ["Food", "Fashion", "Local Services", "Education", "Grocery / Daily Needs", "Salon / Beauty"]
 
 _MEMORY_CREATORS = []
@@ -47,17 +54,17 @@ def register_creator(event):
     except Exception:
         return response(400, {"error": "Invalid JSON payload."})
 
-    name = body.get("name", "").strip()
-    handle = body.get("handle", "").strip()
-    phone = body.get("phone", "").strip()
-    city = body.get("city", "").strip()
-    language = body.get("language", "").strip()
-    category = body.get("category", "").strip()
-    platform = body.get("platform", "Instagram").strip()
+    name = str(body.get("name", "")).strip()[:80]
+    handle = str(body.get("handle", "")).strip()[:60]
+    phone = str(body.get("phone", "")).strip()[:15]
+    city = str(body.get("city", "")).strip()
+    language = str(body.get("language", "")).strip()
+    category = str(body.get("category", "")).strip()
+    platform = str(body.get("platform", "Instagram")).strip()[:30]
     followers = body.get("followers")
     engagement_rate = body.get("engagement_rate")
     rate_reel = body.get("rate_reel")
-    bio = body.get("bio", "").strip()
+    bio = str(body.get("bio", "")).strip()[:200]
 
     if not name or not handle:
         return response(400, {"error": "Name and social handle are required."})
@@ -162,7 +169,16 @@ def list_creators(event):
     if category:
         creators = [c for c in creators if c.get("category", "").lower() == category.lower()]
 
+    # Mask phone numbers in public creator directory responses
+    safe_creators = []
+    for c in creators:
+        c_copy = dict(c)
+        if c_copy.get("phone"):
+            raw_p = str(c_copy["phone"])
+            c_copy["phone"] = (raw_p[:-4] + "****") if len(raw_p) >= 4 else "****"
+        safe_creators.append(c_copy)
+
     return response(200, {
-        "count": len(creators),
-        "creators": creators
+        "count": len(safe_creators),
+        "creators": safe_creators
     })

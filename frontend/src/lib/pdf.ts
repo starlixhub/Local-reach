@@ -27,7 +27,7 @@ export function downloadDealPackPDF(data: DealPackData) {
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(18);
   doc.setFont('helvetica', 'bold');
-  doc.text('LocalReach — Standard Creator Collaboration Deal Pack', 14, 15);
+  doc.text('LocalReach: Standard Creator Collaboration Deal Pack', 14, 15);
 
   doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
@@ -161,7 +161,7 @@ export function downloadDealPackPDF(data: DealPackData) {
 
   doc.setFontSize(7.5);
   doc.setTextColor(156, 163, 175);
-  doc.text('Generated via LocalReach Deal Engine — AWS Techfest IIT Bombay 2026-27 Free Tier Architecture', 35, 280);
+  doc.text('Generated via LocalReach Deal Engine · AWS Techfest IIT Bombay 2026-27 Free Tier Architecture', 35, 280);
 
   doc.save(`LocalReach-DealPack-${data.deal_id}.pdf`);
 }

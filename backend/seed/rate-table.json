@@ -1,4 +1,12 @@
 {
+  "cities": {
+    "Mumbai": { "state": "MH", "multiplier": 1.0 },
+    "Pune": { "state": "MH", "multiplier": 1.0 },
+    "Nagpur": { "state": "MH", "multiplier": 1.0 },
+    "Nashik": { "state": "MH", "multiplier": 1.0 },
+    "Aurangabad (Chhatrapati Sambhajinagar)": { "state": "MH", "multiplier": 1.0 },
+    "Kolhapur": { "state": "MH", "multiplier": 1.0 }
+  },
   "tiers": {
     "nano": {
       "min_followers": 1000,

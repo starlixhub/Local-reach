@@ -10,9 +10,9 @@
 - **Live AWS Amplify URL**: [https://main.d2x9s7m8w0q1lp.amplifyapp.com](https://main.d2x9s7m8w0q1lp.amplifyapp.com)
   *(Tested mobile-responsive, works in private/incognito mode without login friction)*
 - **Demo Script (60 seconds)**:
-  1. **Shop Brief**: Enter `Indore`, `Hindi`, `Food`, budget `₹5,000`, deliverable `Reel`.
+  1. **Shop Brief**: Enter `Pune`, `Marathi`, `Food`, budget `₹5,000`, deliverable `Reel`.
   2. **Deterministic Match**: Exactly 5 matched local creators totaling ≤ ₹5,000.
-  3. **One-Tap Outreach**: Tap **Copy DM** for localized Hindi outreach text or **Download Deal Pack** for the standard ASCI-compliant micro-contract PDF.
+  3. **One-Tap Outreach**: Tap **Copy DM** for localized Marathi outreach text or **Download Deal Pack** for the standard ASCI-compliant micro-contract PDF.
   4. **Frictionless Tracker**: Tap **Track This Campaign** to view real-time delivery and payment tracking using only the shop phone number.
 
 ---
@@ -60,7 +60,7 @@
 │   │   ├── db.py                # DynamoDB connector & JSON encoders
 │   │   └── local_server.py      # Local developer gateway server
 │   └── seed/
-│       ├── creators.json        # 30 anonymized nano-creators across 6 cities
+│       ├── creators.json        # 30 anonymized nano-creators across 6 Maharashtra cities
 │       └── rate-table.json      # Transparent rate formulas and category multipliers
 ├── frontend/
 │   ├── src/
@@ -79,8 +79,8 @@
 | # | PRD Acceptance Criterion | Status | Verification Detail |
 |---|---|---|---|
 | **1** | Home loads on mobile in <3s, no dead buttons | **PASS** | Lightweight client bundle, touch-friendly UI. |
-| **2** | Shop brief (Indore, Hindi, Food, ₹5,000) generates results | **PASS** | Returns matching brief in <1s. |
-| **3** | Exactly 5 creators, all Indore/Hindi/Food, total ≤ ₹5,000 | **PASS** | Matched 5 creators; total ₹4,950 ≤ ₹5,000. |
+| **2** | Shop brief (Pune, Marathi, Food, ₹5,000) generates results | **PASS** | Returns matching brief in <1s. |
+| **3** | Exactly 5 creators, all Pune/Marathi/Food, total ≤ ₹5,000 | **PASS** | Matched 5 creators; total ₹4,750 ≤ ₹5,000. |
 | **4** | Card actions: Copy DM works, Download Deal Pack PDF works | **PASS** | 1-tap clipboard copy + valid generated PDF with 50/50 terms & ASCI disclosure. |
 | **5** | Creator register: submit & immediately appear in matching brief | **PASS** | New creator verified to appear in subsequent matching query. |
 | **6** | Tracker: status flow Contacted → Accepted → Paid persists on reload | **PASS** | Full state transition verified and retained in data layer. |

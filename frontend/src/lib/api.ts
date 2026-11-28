@@ -3,11 +3,29 @@ import seedCreators from '../../../backend/seed/creators.json';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 
+export const DEFAULT_DEMO_PHONE = '9820012345';
+
+const STORAGE_VERSION_KEY = 'localreach_schema_version';
+const CURRENT_SCHEMA_VERSION = 'v2_maharashtra';
 const LOCAL_STORAGE_BRIEFS_KEY = 'localreach_briefs';
 const LOCAL_STORAGE_CREATORS_KEY = 'localreach_creators';
 const LOCAL_STORAGE_DEALS_KEY = 'localreach_deals';
 
+function ensureStorageVersion() {
+  try {
+    if (localStorage.getItem(STORAGE_VERSION_KEY) !== CURRENT_SCHEMA_VERSION) {
+      localStorage.removeItem(LOCAL_STORAGE_BRIEFS_KEY);
+      localStorage.removeItem(LOCAL_STORAGE_CREATORS_KEY);
+      localStorage.removeItem(LOCAL_STORAGE_DEALS_KEY);
+      localStorage.setItem(STORAGE_VERSION_KEY, CURRENT_SCHEMA_VERSION);
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
 function getStoredCreators(): Creator[] {
+  ensureStorageVersion();
   try {
     const stored = localStorage.getItem(LOCAL_STORAGE_CREATORS_KEY);
     if (stored) return JSON.parse(stored);
@@ -28,6 +46,7 @@ function saveRegisteredCreator(creator: Creator) {
 }
 
 export function getStoredBrief(briefId: string): Brief | null {
+  ensureStorageVersion();
   try {
     const list: Brief[] = JSON.parse(localStorage.getItem(LOCAL_STORAGE_BRIEFS_KEY) || '[]');
     return list.find(b => b.brief_id === briefId) || null;
@@ -37,6 +56,7 @@ export function getStoredBrief(briefId: string): Brief | null {
 }
 
 function saveBriefLocal(brief: Brief) {
+  ensureStorageVersion();
   try {
     const list: Brief[] = JSON.parse(localStorage.getItem(LOCAL_STORAGE_BRIEFS_KEY) || '[]');
     list.unshift(brief);
@@ -47,6 +67,7 @@ function saveBriefLocal(brief: Brief) {
 }
 
 function getStoredDeals(): Deal[] {
+  ensureStorageVersion();
   try {
     const stored = localStorage.getItem(LOCAL_STORAGE_DEALS_KEY);
     if (stored) return JSON.parse(stored);
@@ -54,6 +75,20 @@ function getStoredDeals(): Deal[] {
     console.error(e);
   }
   return [];
+}
+
+export function getStoredDealForCreator(briefId: string, creatorId: string): Deal | null {
+  const all = getStoredDeals();
+  return all.find(d => d.brief_id === briefId && d.creator_id === creatorId) || null;
+}
+
+export function deleteDealLocal(dealId: string): void {
+  const all = getStoredDeals().filter(d => d.deal_id !== dealId);
+  try {
+    localStorage.setItem(LOCAL_STORAGE_DEALS_KEY, JSON.stringify(all));
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 function saveDealLocal(deal: Deal) {
@@ -166,7 +201,7 @@ export async function getMatch(briefId: string): Promise<MatchResponse> {
       count: 0,
       summary: `0 creators found`,
       creators: [],
-      empty_state_message: `No creators yet in ${brief.city}/${brief.language}. Be the first shop to invite creators — share this link.`
+      empty_state_message: `No creators yet in ${brief.city}/${brief.language}. Be the first shop to invite creators. Share this link.`
     };
   }
 
@@ -243,8 +278,8 @@ export async function registerCreator(data: Partial<Creator>): Promise<{ creator
     name: data.name || '',
     handle: (data.handle || '').startsWith('@') ? data.handle! : `@${data.handle}`,
     phone: data.phone || '',
-    city: data.city || 'Indore',
-    language: data.language || 'Hindi',
+    city: data.city || 'Pune',
+    language: data.language || 'Marathi',
     category: data.category || 'Food',
     platform: data.platform || 'Instagram',
     followers: followers,
@@ -297,18 +332,38 @@ export async function createDeal(payload: {
     }
   }
 
+  // Deduplicate: return existing deal for this brief + creator if already created
+  const existingDeal = getStoredDealForCreator(payload.brief_id, payload.creator_id);
+  if (existingDeal && existingDeal.deal_pack_data && existingDeal.dm_text) {
+    return {
+      deal_id: existingDeal.deal_id,
+      dm_text: existingDeal.dm_text,
+      deal_pack_pdf_url: `/api/dealpack/${existingDeal.deal_id}`,
+      deal_pack_data: existingDeal.deal_pack_data,
+      deal: existingDeal
+    };
+  }
+
   const deal_id = `dl_${Math.random().toString(36).substring(2, 10)}`;
   const rate = payload.rate || 1000;
   const deliverable = payload.deliverable_type || 'Reel';
-  const shopName = payload.shop_name || 'Indore Sweets';
+  const shopName = payload.shop_name || 'Pune Katta & Misal House';
   const creatorName = payload.creator_name || 'Creator';
-  const city = payload.city || 'Indore';
-  const lang = payload.language || 'Hindi';
+  const city = payload.city || 'Pune';
+  const lang = payload.language || 'Marathi';
 
+  const marathiTemplate = `नमस्कार ${creatorName}! 🙏\n\nमी ${shopName} (${city}) कडून बोलत आहे. तुमचे व्हिडिओ आणि रील्स आम्हाला खूप आवडले.\nआम्हाला आमच्या दुकानासाठी आपल्यासोबत 1 ${deliverable} चे कोलॅबोरेशन करायचे आहे.\n\n💰 मानधन: ₹${rate.toLocaleString()} (50% ॲडव्हान्स, 50% पोस्ट केल्यानंतर)\n🎁 विशेष ऑफर: ${payload.offer || 'विशेष भेटवस्तू'}\n📅 तारीख: ${payload.date_needed || '७ दिवसांच्या आत'}\n\nसर्व नियम ASCI नुसार पारदर्शक असतील. आपण यासाठी इच्छुक आहात का? नक्की कळवा!`;
   const hindiTemplate = `नमस्ते ${creatorName}! 🙏\n\nमैं ${shopName} (${city}) से बात कर रहा हूँ। हमें आपका काम और कंटेंट बहुत पसंद आया।\nहम अपने ब्रांड के प्रचार के लिए आपके साथ 1 ${deliverable} का कोलैबोरेशन करना चाहते हैं।\n\n💰 हमारा बजट: ₹${rate.toLocaleString()} (50% काम शुरू होने पर, 50% पोस्ट होने पर)\n🎁 अतिरिक्त लाभ: ${payload.offer || 'Free goodies'}\n📅 अपेक्षित दिनांक: ${payload.date_needed || 'Within 7 days'}\n\nशर्तें और ASCI गाइडलाइन्स का पूरा विवरण हमारे रेडी डील पैक में है। क्या आप उपलब्ध हैं? जवाब दें!`;
   const englishTemplate = `Hello ${creatorName}! 👋\n\nWe are reaching out from ${shopName} (${city}). We would love to collaborate with you for 1 ${deliverable}.\n\n💰 Compensation: ₹${rate.toLocaleString()} (50% advance / 50% upon posting)\n🎁 Perks: ${payload.offer || 'Complimentary goods'}\n📅 Date: ${payload.date_needed || 'Within 7 days'}\n\nFull terms attached. Let us know if you are interested!`;
 
-  const dm_text = lang === 'English' ? englishTemplate : `${hindiTemplate}\n\n--- [English Translation] ---\n${englishTemplate}`;
+  let regionalTemplate = marathiTemplate;
+  if (lang === 'Hindi') {
+    regionalTemplate = hindiTemplate;
+  } else if (lang === 'English') {
+    regionalTemplate = englishTemplate;
+  }
+
+  const dm_text = lang === 'English' ? englishTemplate : `${regionalTemplate}\n\n--- [English Translation] ---\n${englishTemplate}`;
 
   const deal_pack_data = {
     deal_id,
@@ -317,7 +372,7 @@ export async function createDeal(payload: {
     shop: {
       name: shopName,
       city: city,
-      phone: payload.phone || '9826012345',
+      phone: payload.phone || DEFAULT_DEMO_PHONE,
       offer: payload.offer || 'Gift box'
     },
     creator: {
@@ -356,7 +411,7 @@ export async function createDeal(payload: {
     final_paid: false,
     dm_text,
     deal_pack_data,
-    phone: payload.phone || '9826012345',
+    phone: payload.phone || DEFAULT_DEMO_PHONE,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
   };

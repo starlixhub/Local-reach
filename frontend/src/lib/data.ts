@@ -113,8 +113,15 @@ export interface TrackerResponse {
   deals: Deal[];
 }
 
-export const CITIES = ["Indore", "Coimbatore", "Guwahati", "Nagpur", "Jaipur", "Lucknow"] as const;
-export const LANGUAGES = ["Hindi", "Tamil", "Marathi", "Bengali", "Kannada", "Telugu", "English"] as const;
+export const CITIES = [
+  "Mumbai",
+  "Pune",
+  "Nagpur",
+  "Nashik",
+  "Aurangabad (Chhatrapati Sambhajinagar)",
+  "Kolhapur"
+] as const;
+export const LANGUAGES = ["Marathi", "Hindi", "English"] as const;
 export const CATEGORIES = [
   "Food",
   "Fashion",

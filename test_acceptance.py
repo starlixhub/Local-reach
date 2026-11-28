@@ -37,13 +37,13 @@ def run_acceptance_tests():
     # Test #2: Shop brief submission in under 5 seconds
     # ---------------------------------------------------------
     brief_payload = {
-        "shop_name": "Agrawal Sweets Indore",
-        "city": "Indore",
-        "language": "Hindi",
+        "shop_name": "Pune Katta & Misal House",
+        "city": "Pune",
+        "language": "Marathi",
         "category": "Food",
         "budget": 5000,
         "deliverable_type": "Reel",
-        "offer": "Free mithai sampler box",
+        "offer": "Free Special Puneri Misal thali sampler",
         "phone": "9826012345"
     }
     b_res = brief.lambda_handler({"httpMethod": "POST", "body": json.dumps(brief_payload)}, None)
@@ -61,8 +61,9 @@ def run_acceptance_tests():
     assert m_data["count"] == 5, f"Expected 5 creators, got {m_data['count']}"
     assert m_data["total_cost"] <= 5000, f"Total cost {m_data['total_cost']} exceeded budget 5000"
     for c in m_data["creators"]:
-        assert c["city"] == "Indore" or c["match_type"] in ["Exact match", "Nearby match"]
-    print(f"✅ Acceptance Criterion #3 PASSED: Exactly 5 matched creators, total cost Rs {m_data['total_cost']:,} <= Rs 5,000.")
+        assert c["city"] == "Pune" and c["language"] == "Marathi" and c["category"] == "Food", f"Non-exact match: {c}"
+        assert c["match_type"] == "Exact match", f"Expected Exact match, got {c['match_type']}"
+    print(f"✅ Acceptance Criterion #3 PASSED: Exactly 5 exact matched creators (Pune · Marathi · Food), total cost Rs {m_data['total_cost']:,} <= Rs 5,000.")
 
     # ---------------------------------------------------------
     # Test #4: Card actions (Copy DM, Deal pack with 50/50 terms & ASCI disclosure)
@@ -76,8 +77,8 @@ def run_acceptance_tests():
     assert d_res["statusCode"] == 201
     deal_resp = json.loads(d_res["body"])
     dp = deal_resp["deal_pack_data"]
-    assert "Agrawal Sweets Indore" == dp["shop"]["name"]
-    assert "50% advance" in dp["payment_terms"]
+    assert "Pune Katta" in dp["shop"]["name"]
+    assert "50% advance" in dp["payment_terms"] or "50% ॲडव्हान्स" in dp["payment_terms"]
     assert "ASCI" in dp["asci_disclosure"]
     assert len(dp["red_flag_checks"]) >= 3
     assert len(deal_resp["dm_text"]) > 50
@@ -88,16 +89,16 @@ def run_acceptance_tests():
     # Test #5: Creator registration + instant match appearance
     # ---------------------------------------------------------
     new_creator_payload = {
-        "name": "Kavita Malviya",
-        "handle": "@kavita.food.indore",
+        "name": "Kavita D.",
+        "handle": "@kavita.food.pune",
         "phone": "+919800000999",
-        "city": "Indore",
-        "language": "Hindi",
+        "city": "Pune",
+        "language": "Marathi",
         "category": "Food",
         "followers": 4100,
         "engagement_rate": 5.2,
         "rate_reel": 900,
-        "bio": "Indore authentic street food explorer"
+        "bio": "Pune authentic street food explorer"
     }
     c_res = creator.lambda_handler({"httpMethod": "POST", "body": json.dumps(new_creator_payload)}, None)
     assert c_res["statusCode"] == 201
@@ -143,20 +144,20 @@ def run_acceptance_tests():
     # Test #7: App works without Bedrock/Translate (Template Fallback)
     # ---------------------------------------------------------
     # dealpack.py generates deterministic regional text from templates without requiring active Bedrock/Translate
-    assert "नमस्ते" in deal_resp["dm_text"] or "Hello" in deal_resp["dm_text"]
-    print("✅ Acceptance Criterion #7 PASSED: Pure template fallback functions deterministically without Bedrock/Translate.")
+    assert "नमस्कार" in deal_resp["dm_text"] or "Hello" in deal_resp["dm_text"]
+    print("✅ Acceptance Criterion #7 PASSED: Pure template fallback functions deterministically without Bedrock/Translate (Marathi/English).")
 
     # ---------------------------------------------------------
     # Test: Verify all 6 cities return valid matches (no broken empty state)
     # ---------------------------------------------------------
-    print("\n--- Verifying All 6 Target Cities ---")
+    print("\n--- Verifying All 6 Target Maharashtra Cities ---")
     city_tests = [
-        ("Indore", "Hindi", "Food"),
-        ("Coimbatore", "Tamil", "Food"),
-        ("Guwahati", "Bengali", "Food"),
+        ("Mumbai", "Marathi", "Food"),
+        ("Pune", "Marathi", "Food"),
         ("Nagpur", "Marathi", "Food"),
-        ("Jaipur", "Hindi", "Fashion"),
-        ("Lucknow", "Hindi", "Fashion")
+        ("Nashik", "Marathi", "Food"),
+        ("Aurangabad (Chhatrapati Sambhajinagar)", "Marathi", "Food"),
+        ("Kolhapur", "Marathi", "Food")
     ]
     for city_name, lang_name, cat_name in city_tests:
         b_res_c = brief.lambda_handler({"httpMethod": "POST", "body": json.dumps({

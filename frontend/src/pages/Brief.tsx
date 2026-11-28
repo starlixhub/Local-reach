@@ -25,15 +25,15 @@ export const BriefPage: React.FC<BriefPageProps> = ({ onSuccess, isHindi = false
   };
 
   return (
-    <div style={{ maxWidth: '640px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div style={{ maxWidth: '640px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
       <div>
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#14532d', margin: '0 0 6px 0' }}>
-          {isHindi ? 'अभियान ब्रीफ बनाएं (1 मिनट)' : 'Create Campaign Brief (1 Minute)'}
+        <h2 className="lr-heading" style={{ fontSize: '1.65rem', margin: '0 0 6px 0' }}>
+          {isHindi ? 'अभियान ब्रीफ बनाएं' : 'Create Campaign Brief'}
         </h2>
-        <p style={{ color: '#6b7280', margin: 0, fontSize: '0.95rem' }}>
+        <p style={{ color: 'var(--text-secondary)', margin: 0, fontSize: '0.94rem', lineHeight: 1.5 }}>
           {isHindi
-            ? 'बताएं कि आप क्या बेचते हैं, आपका शहर और बजट। हमारा इंजन बिना किसी बिचौलिया कमीशन के 5 क्रिएटर्स तुरंत ढूंढता है।'
-            : 'Tell us what you sell, your city, and your budget. Our engine matches 5 creators without human middleman markup.'}
+            ? 'बताएं कि आप क्या बेचते हैं, आपका शहर और बजट। बिना बिचौलिया कमीशन के 5 क्रिएटर्स तुरंत पाएं।'
+            : 'Share what you sell, your city, and your budget to match 5 local creators with zero agency markup.'}
         </p>
       </div>
 

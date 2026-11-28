@@ -15,12 +15,12 @@ except ImportError:
 
 # City state mappings for nearby relaxation (§6 F2)
 CITY_STATE_MAP = {
-    "Indore": "MP",
+    "Mumbai": "MH",
+    "Pune": "MH",
     "Nagpur": "MH",
-    "Jaipur": "RJ",
-    "Lucknow": "UP",
-    "Coimbatore": "TN",
-    "Guwahati": "Assam"
+    "Nashik": "MH",
+    "Aurangabad (Chhatrapati Sambhajinagar)": "MH",
+    "Kolhapur": "MH"
 }
 
 def load_rate_table():

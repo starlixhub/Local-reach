@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CITIES, LANGUAGES, CATEGORIES, DELIVERABLES, type Brief } from '../lib/data';
-import { Sparkles } from 'lucide-react';
+import { DEFAULT_DEMO_PHONE } from '../lib/api';
+import { ArrowRight } from 'lucide-react';
 
 interface BriefFormProps {
   onSubmit: (data: Omit<Brief, 'brief_id' | 'created_at' | 'status'>) => void;
@@ -10,8 +11,8 @@ interface BriefFormProps {
 
 export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading, isHindi = false }) => {
   const [shopName, setShopName] = useState('');
-  const [city, setCity] = useState<(typeof CITIES)[number]>('Indore');
-  const [language, setLanguage] = useState<(typeof LANGUAGES)[number]>('Hindi');
+  const [city, setCity] = useState<(typeof CITIES)[number]>('Pune');
+  const [language, setLanguage] = useState<(typeof LANGUAGES)[number]>('Marathi');
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('Food');
   const [budget, setBudget] = useState<number>(5000);
   const [customBudget, setCustomBudget] = useState<string>('');
@@ -24,17 +25,19 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading, isHindi
 
   // 1-Tap Demo Auto-Fill helper
   const handleLoadDemoValues = () => {
-    setShopName('Indore Sweets & Namkeen');
-    setCity('Indore');
-    setLanguage('Hindi');
+    setShopName('Pune Katta & Misal House');
+    setCity('Pune');
+    setLanguage('Marathi');
     setCategory('Food');
     setBudget(5000);
     setIsCustom(false);
     setDeliverable('Reel');
-    setOffer('Free sweets gift box + tasting for video feature');
-    setPhone('9826012345');
+    setOffer('Free Special Puneri Misal thali + tasting voucher');
+    setPhone(DEFAULT_DEMO_PHONE);
     setError('');
   };
+
+  const todayStr = new Date().toISOString().split('T')[0];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,8 +52,9 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading, isHindi
       setError(isHindi ? 'न्यूनतम अभियान बजट ₹2,000 है।' : 'Minimum campaign budget is ₹2,000.');
       return;
     }
-    if (!phone.trim()) {
-      setError(isHindi ? 'अभियान ट्रैक करने के लिए फोन नंबर आवश्यक है।' : 'Phone number is required to track your campaign.');
+    const phoneDigits = phone.replace(/\D/g, '').slice(-10);
+    if (phoneDigits.length !== 10) {
+      setError(isHindi ? 'कृपया मान्य 10-अंकीय फोन नंबर दर्ज करें।' : 'Please enter a valid 10-digit phone number.');
       return;
     }
 
@@ -63,114 +67,116 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading, isHindi
       deliverable_type: deliverable,
       date_needed: dateNeeded,
       offer: offer.trim(),
-      phone: phone.trim()
+      phone: phoneDigits
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{
-      backgroundColor: '#ffffff',
-      borderRadius: '12px',
+    <form onSubmit={handleSubmit} className="lr-card" style={{
       padding: '24px',
-      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
-      border: '1px solid #e5e7eb',
       display: 'flex',
       flexDirection: 'column',
       gap: '18px'
     }}>
-      {/* 1-Tap Demo Quick Fill Pill */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+      <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingBottom: '12px',
+        borderBottom: '1px solid var(--border-subtle)'
+      }}>
+        <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          {isHindi ? 'दुकान विवरण' : 'Shop Details'}
+        </span>
         <button
           type="button"
           onClick={handleLoadDemoValues}
           style={{
-            backgroundColor: '#fef3c7',
-            color: '#92400e',
-            border: '1px solid #fde68a',
-            borderRadius: '9999px',
-            padding: '4px 12px',
-            fontSize: '0.8rem',
+            backgroundColor: 'var(--amber-soft)',
+            color: 'var(--amber-text)',
+            border: '1px solid var(--amber-border)',
+            borderRadius: '8px',
+            padding: '5px 11px',
+            fontSize: '0.78rem',
             fontWeight: 600,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '5px'
+            cursor: 'pointer'
           }}
         >
-          <Sparkles size={12} /> {isHindi ? 'डेमो डेटा भरें (1-टैप)' : 'Fill Demo Values (1-Tap)'}
+          {isHindi ? 'डेमो डेटा भरें' : 'Fill Sample Brief'}
         </button>
       </div>
 
       {error && (
-        <div style={{ padding: '10px 14px', backgroundColor: '#fee2e2', color: '#b91c1c', borderRadius: '8px', fontSize: '0.9rem' }}>
+        <div style={{ padding: '10px 14px', backgroundColor: 'var(--error-bg)', color: 'var(--error-text)', border: '1px solid var(--error-border)', borderRadius: '8px', fontSize: '0.88rem' }}>
           {error}
         </div>
       )}
 
       <div>
-        <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+        <label className="lr-label">
           {isHindi ? 'दुकान / ब्रांड का नाम *' : 'Shop / Business Name *'}
         </label>
         <input
           type="text"
+          className="lr-input"
           value={shopName}
           onChange={(e) => setShopName(e.target.value)}
-          placeholder={isHindi ? 'उदा. रामेश्वर साड़ीज या इंदौर स्वीट्स' : 'e.g. Rameshwar Sarees or Indore Sweets'}
+          maxLength={80}
+          placeholder={isHindi ? 'उदा. पुणे कट्टा किंवा चितळे बंधू' : 'e.g. Pune Katta or Chitale Bandhu'}
           required
-          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '1rem', boxSizing: 'border-box' }}
         />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+      <div className="lr-form-grid-2">
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+          <label className="lr-label">
             {isHindi ? 'शहर *' : 'City *'}
           </label>
           <select
+            className="lr-input"
             value={city}
             onChange={(e) => setCity(e.target.value as any)}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.95rem', boxSizing: 'border-box', backgroundColor: '#fff' }}
           >
             {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
 
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+          <label className="lr-label">
             {isHindi ? 'भाषा *' : 'Language *'}
           </label>
           <select
+            className="lr-input"
             value={language}
             onChange={(e) => setLanguage(e.target.value as any)}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.95rem', boxSizing: 'border-box', backgroundColor: '#fff' }}
           >
             {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
           </select>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+      <div className="lr-form-grid-2">
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+          <label className="lr-label">
             {isHindi ? 'उत्पाद / श्रेणी *' : 'Product / Category *'}
           </label>
           <select
+            className="lr-input"
             value={category}
             onChange={(e) => setCategory(e.target.value as any)}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.95rem', boxSizing: 'border-box', backgroundColor: '#fff' }}
           >
             {CATEGORIES.map(cat => <option key={cat} value={cat}>{cat}</option>)}
           </select>
         </div>
 
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            {isHindi ? 'प्रकार (Deliverable)' : 'Deliverable Wanted'}
+          <label className="lr-label">
+            {isHindi ? 'प्रकार' : 'Deliverable'}
           </label>
           <select
+            className="lr-input"
             value={deliverable}
             onChange={(e) => setDeliverable(e.target.value as any)}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.95rem', boxSizing: 'border-box', backgroundColor: '#fff' }}
           >
             {DELIVERABLES.map(d => <option key={d} value={d}>{d}</option>)}
           </select>
@@ -178,121 +184,122 @@ export const BriefForm: React.FC<BriefFormProps> = ({ onSubmit, loading, isHindi
       </div>
 
       <div>
-        <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '8px' }}>
-          {isHindi ? 'कुल अभियान बजट * (शून्य छुपा शुल्क)' : 'Total Campaign Budget * (Zero hidden cuts)'}
+        <label className="lr-label">
+          {isHindi ? 'कुल अभियान बजट *' : 'Campaign Budget *'}
         </label>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
-          {[2000, 5000, 10000].map(amt => (
-            <button
-              type="button"
-              key={amt}
-              onClick={() => { setBudget(amt); setIsCustom(false); }}
-              style={{
-                flex: '1',
-                minWidth: '80px',
-                padding: '10px',
-                borderRadius: '8px',
-                border: !isCustom && budget === amt ? '2px solid #14532d' : '1px solid #d1d5db',
-                backgroundColor: !isCustom && budget === amt ? '#f0fdf4' : '#ffffff',
-                color: !isCustom && budget === amt ? '#14532d' : '#374151',
-                fontWeight: 600,
-                cursor: 'pointer'
-              }}
-            >
-              ₹{amt.toLocaleString()}
-            </button>
-          ))}
+        <div className="budget-grid" style={{ marginBottom: isCustom ? '10px' : 0 }}>
+          {[2000, 5000, 10000].map(amt => {
+            const selected = !isCustom && budget === amt;
+            return (
+              <button
+                type="button"
+                key={amt}
+                className="tabular-nums"
+                onClick={() => { setBudget(amt); setIsCustom(false); }}
+                style={{
+                  padding: '10px 8px',
+                  borderRadius: '10px',
+                  border: selected ? '1.5px solid var(--green-primary)' : '1px solid var(--border-strong)',
+                  backgroundColor: selected ? 'var(--green-soft)' : '#FFFFFF',
+                  color: selected ? 'var(--green-primary)' : 'var(--text-primary)',
+                  fontWeight: 600,
+                  fontSize: '0.92rem',
+                  cursor: 'pointer'
+                }}
+              >
+                ₹{amt.toLocaleString()}
+              </button>
+            );
+          })}
           <button
             type="button"
             onClick={() => setIsCustom(true)}
             style={{
-              padding: '10px 14px',
-              borderRadius: '8px',
-              border: isCustom ? '2px solid #14532d' : '1px solid #d1d5db',
-              backgroundColor: isCustom ? '#f0fdf4' : '#ffffff',
-              color: isCustom ? '#14532d' : '#374151',
+              padding: '10px 8px',
+              borderRadius: '10px',
+              border: isCustom ? '1.5px solid var(--green-primary)' : '1px solid var(--border-strong)',
+              backgroundColor: isCustom ? 'var(--green-soft)' : '#FFFFFF',
+              color: isCustom ? 'var(--green-primary)' : 'var(--text-primary)',
               fontWeight: 600,
+              fontSize: '0.92rem',
               cursor: 'pointer'
             }}
           >
-            {isHindi ? 'अन्य (Custom)' : 'Custom'}
+            {isHindi ? 'अन्य' : 'Custom'}
           </button>
         </div>
 
         {isCustom && (
           <input
             type="number"
+            className="lr-input tabular-nums"
             min={2000}
             step={500}
             placeholder={isHindi ? 'कस्टम बजट दर्ज करें (कम से कम ₹2,000)' : 'Enter custom budget (min ₹2,000)'}
             value={customBudget}
             onChange={(e) => setCustomBudget(e.target.value)}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '1rem', boxSizing: 'border-box' }}
           />
         )}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+      <div className="lr-form-grid-2">
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            {isHindi ? 'अपेक्षित तारीख (वैकल्पिक)' : 'Date Needed By (Optional)'}
+          <label className="lr-label">
+            {isHindi ? 'अपेक्षित तारीख' : 'Date Needed'}
           </label>
           <input
             type="date"
+            className="lr-input tabular-nums"
+            min={todayStr}
             value={dateNeeded}
             onChange={(e) => setDateNeeded(e.target.value)}
-            style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.9rem', boxSizing: 'border-box' }}
           />
         </div>
 
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+          <label className="lr-label">
             {isHindi ? 'दुकानदार फोन / व्हाट्सएप *' : 'Contact Phone / WhatsApp *'}
           </label>
-          <input
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="10-digit number"
-            required
-            style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.95rem', boxSizing: 'border-box' }}
-          />
+          <div className="lr-phone-group">
+            <span className="lr-phone-prefix">+91</span>
+            <input
+              type="tel"
+              maxLength={10}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+              placeholder="10-digit number"
+              required
+              className="tabular-nums"
+              style={{ flex: 1, padding: '11px 14px', border: 'none', outline: 'none', fontSize: '0.95rem', backgroundColor: 'transparent', color: 'var(--text-primary)' }}
+            />
+          </div>
         </div>
       </div>
 
       <div>
-        <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-          {isHindi ? 'दुकान की विशेष ऑफर / गिफ्ट (वैकल्पिक)' : 'One-line Offer / Hook (Optional)'}
+        <label className="lr-label">
+          {isHindi ? 'विशेष ऑफर / हुक' : 'One-line Offer'}
         </label>
         <input
           type="text"
+          className="lr-input"
+          maxLength={140}
           value={offer}
           onChange={(e) => setOffer(e.target.value)}
           placeholder={isHindi ? 'उदा. वीडियो के लिए मुफ्त डिनर + फॉलोअर्स के लिए 10% कूपन' : 'e.g. Free couple dinner + 10% coupon for your followers'}
-          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.9rem', boxSizing: 'border-box' }}
         />
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        style={{
-          marginTop: '6px',
-          padding: '14px',
-          backgroundColor: '#14532d',
-          color: '#ffffff',
-          fontWeight: 700,
-          fontSize: '1.05rem',
-          borderRadius: '8px',
-          border: 'none',
-          cursor: loading ? 'not-allowed' : 'pointer',
-          boxShadow: '0 2px 4px rgba(20, 83, 45, 0.2)',
-          transition: 'background-color 0.2s'
-        }}
+        className="btn-primary"
+        style={{ width: '100%', marginTop: '4px' }}
       >
         {loading
           ? (isHindi ? '5 स्थानीय क्रिएटर्स खोज रहे हैं...' : 'Finding 5 Local Creators...')
-          : (isHindi ? '5 क्रिएटर्स तुरंत खोजें →' : 'Find 5 Creators in Seconds →')}
+          : (isHindi ? '5 क्रिएटर्स खोजें' : 'Find 5 Creators')}
+        {!loading && <ArrowRight size={17} />}
       </button>
     </form>
   );

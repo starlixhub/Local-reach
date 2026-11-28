@@ -4,14 +4,15 @@ import { CITIES, LANGUAGES, CATEGORIES, type Creator } from '../lib/data';
 interface CreatorFormProps {
   onSubmit: (data: Partial<Creator>) => void;
   loading: boolean;
+  isHindi?: boolean;
 }
 
-export const CreatorForm: React.FC<CreatorFormProps> = ({ onSubmit, loading }) => {
+export const CreatorForm: React.FC<CreatorFormProps> = ({ onSubmit, loading, isHindi = false }) => {
   const [name, setName] = useState('');
   const [handle, setHandle] = useState('');
   const [phone, setPhone] = useState('');
-  const [city, setCity] = useState<(typeof CITIES)[number]>('Indore');
-  const [language, setLanguage] = useState<(typeof LANGUAGES)[number]>('Hindi');
+  const [city, setCity] = useState<(typeof CITIES)[number]>('Pune');
+  const [language, setLanguage] = useState<(typeof LANGUAGES)[number]>('Marathi');
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('Food');
   const [platform, setPlatform] = useState('Instagram');
   const [followers, setFollowers] = useState<number>(3500);
@@ -25,15 +26,15 @@ export const CreatorForm: React.FC<CreatorFormProps> = ({ onSubmit, loading }) =
     setError('');
 
     if (!name.trim()) {
-      setError('Please enter your full name.');
+      setError(isHindi ? 'कृपया अपना पूरा नाम दर्ज करें।' : 'Please enter your full name.');
       return;
     }
     if (!handle.trim()) {
-      setError('Please provide your Instagram or YouTube handle.');
+      setError(isHindi ? 'कृपया अपना इंस्टाग्राम या यूट्यूब हैंडल दर्ज करें।' : 'Please provide your Instagram or YouTube handle.');
       return;
     }
     if (followers < 1000 || followers > 100000) {
-      setError('Followers count must be between 1,000 and 100,000 (Nano/Micro creator).');
+      setError(isHindi ? 'फॉलोअर्स की संख्या 1,000 से 100,000 के बीच होनी चाहिए।' : 'Followers count must be between 1,000 and 100,000 (Nano/Micro creator).');
       return;
     }
 
@@ -54,102 +55,100 @@ export const CreatorForm: React.FC<CreatorFormProps> = ({ onSubmit, loading }) =
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{
-      backgroundColor: '#ffffff',
-      borderRadius: '12px',
+    <form onSubmit={handleSubmit} className="lr-card" style={{
       padding: '24px',
-      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
-      border: '1px solid #e5e7eb',
       display: 'flex',
       flexDirection: 'column',
       gap: '16px'
     }}>
       {error && (
-        <div style={{ padding: '10px 14px', backgroundColor: '#fee2e2', color: '#b91c1c', borderRadius: '8px', fontSize: '0.9rem' }}>
+        <div style={{ padding: '10px 14px', backgroundColor: 'var(--error-bg)', color: 'var(--error-text)', border: '1px solid var(--error-border)', borderRadius: '8px', fontSize: '0.88rem' }}>
           {error}
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+      <div className="lr-form-grid-2">
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            Your Name *
+          <label className="lr-label">
+            {isHindi ? 'आपका नाम *' : 'Your Name *'}
           </label>
           <input
             type="text"
+            className="lr-input"
+            maxLength={80}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Ramesh Patel"
+            placeholder={isHindi ? 'उदा. प्रिया देशमुख' : 'e.g. Priya Deshmukh'}
             required
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.95rem', boxSizing: 'border-box' }}
           />
         </div>
 
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            Handle / Channel *
+          <label className="lr-label">
+            {isHindi ? 'हैंडल / चैनल *' : 'Handle / Channel *'}
           </label>
           <input
             type="text"
+            className="lr-input"
+            maxLength={60}
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
             placeholder="@yourhandle"
             required
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.95rem', boxSizing: 'border-box' }}
           />
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+      <div className="lr-form-grid-2">
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            City *
+          <label className="lr-label">
+            {isHindi ? 'शहर *' : 'City *'}
           </label>
           <select
+            className="lr-input"
             value={city}
             onChange={(e) => setCity(e.target.value as any)}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.95rem', boxSizing: 'border-box', backgroundColor: '#fff' }}
           >
             {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
 
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            Primary Language *
+          <label className="lr-label">
+            {isHindi ? 'मुख्य भाषा *' : 'Primary Language *'}
           </label>
           <select
+            className="lr-input"
             value={language}
             onChange={(e) => setLanguage(e.target.value as any)}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.95rem', boxSizing: 'border-box', backgroundColor: '#fff' }}
           >
             {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
           </select>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+      <div className="lr-form-grid-2">
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            Category *
+          <label className="lr-label">
+            {isHindi ? 'श्रेणी *' : 'Category *'}
           </label>
           <select
+            className="lr-input"
             value={category}
             onChange={(e) => setCategory(e.target.value as any)}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.95rem', boxSizing: 'border-box', backgroundColor: '#fff' }}
           >
             {CATEGORIES.map(cat => <option key={cat} value={cat}>{cat}</option>)}
           </select>
         </div>
 
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            Platform
+          <label className="lr-label">
+            {isHindi ? 'प्लेटफॉर्म' : 'Platform'}
           </label>
           <select
+            className="lr-input"
             value={platform}
             onChange={(e) => setPlatform(e.target.value)}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.95rem', boxSizing: 'border-box', backgroundColor: '#fff' }}
           >
             <option value="Instagram">Instagram</option>
             <option value="YouTube">YouTube</option>
@@ -157,95 +156,93 @@ export const CreatorForm: React.FC<CreatorFormProps> = ({ onSubmit, loading }) =
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+      <div className="lr-form-grid-3">
         <div>
-          <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            Followers * (1k–100k)
+          <label className="lr-label">
+            {isHindi ? 'फॉलोअर्स * (1k-100k)' : 'Followers * (1k-100k)'}
           </label>
           <input
             type="number"
+            className="lr-input tabular-nums"
             min={1000}
             max={100000}
             value={followers}
             onChange={(e) => setFollowers(Number(e.target.value))}
             required
-            style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.9rem', boxSizing: 'border-box' }}
           />
         </div>
 
         <div>
-          <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            Engagement %
+          <label className="lr-label">
+            {isHindi ? 'एंगेजमेंट %' : 'Engagement %'}
           </label>
           <input
             type="number"
+            className="lr-input tabular-nums"
             step="0.1"
             min={0.5}
             max={25.0}
             value={engagement}
             onChange={(e) => setEngagement(Number(e.target.value))}
-            style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.9rem', boxSizing: 'border-box' }}
           />
         </div>
 
         <div>
-          <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-            Your Rate/Reel (₹)
+          <label className="lr-label">
+            {isHindi ? 'रील रेट (₹)' : 'Rate per Reel (₹)'}
           </label>
           <input
             type="number"
+            className="lr-input tabular-nums"
             step={50}
             min={500}
             value={rateReel}
             onChange={(e) => setRateReel(Number(e.target.value))}
-            style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.9rem', boxSizing: 'border-box' }}
           />
         </div>
       </div>
 
       <div>
-        <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-          Phone / WhatsApp (Optional)
+        <label className="lr-label">
+          {isHindi ? 'फोन / व्हाट्सएप' : 'Phone / WhatsApp'}
         </label>
-        <input
-          type="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          placeholder="+91 98000 00000"
-          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.95rem', boxSizing: 'border-box' }}
-        />
+        <div className="lr-phone-group">
+          <span className="lr-phone-prefix">+91</span>
+          <input
+            type="tel"
+            maxLength={10}
+            value={phone.replace(/^\+?91/, '')}
+            onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+            placeholder="98000 00000"
+            className="tabular-nums"
+            style={{ flex: 1, padding: '11px 14px', border: 'none', outline: 'none', fontSize: '0.95rem', backgroundColor: 'transparent', color: 'var(--text-primary)' }}
+          />
+        </div>
       </div>
 
       <div>
-        <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
-          One-line Bio
+        <label className="lr-label">
+          {isHindi ? 'एक पंक्ति का बायो' : 'One-line Bio'}
         </label>
         <input
           type="text"
+          className="lr-input"
+          maxLength={160}
           value={bio}
           onChange={(e) => setBio(e.target.value)}
-          placeholder="e.g. Local Indore foodie exploring hidden street carts & sweets"
-          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.9rem', boxSizing: 'border-box' }}
+          placeholder={isHindi ? 'उदा. पुणे की प्रसिद्ध स्ट्रीट फूड और कैफे की सैर' : 'e.g. Exploring FC Road & Camp street eats in Pune'}
         />
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        style={{
-          marginTop: '6px',
-          padding: '14px',
-          backgroundColor: '#14532d',
-          color: '#ffffff',
-          fontWeight: 700,
-          fontSize: '1.05rem',
-          borderRadius: '8px',
-          border: 'none',
-          cursor: loading ? 'not-allowed' : 'pointer',
-          boxShadow: '0 2px 4px rgba(20, 83, 45, 0.2)'
-        }}
+        className="btn-primary"
+        style={{ width: '100%', marginTop: '4px' }}
       >
-        {loading ? 'Registering...' : 'Register as Creator (Free) →'}
+        {loading
+          ? (isHindi ? 'पंजीकरण हो रहा है...' : 'Registering...')
+          : (isHindi ? 'क्रिएटर के रूप में जुड़ें →' : 'Register as Creator →')}
       </button>
     </form>
   );
